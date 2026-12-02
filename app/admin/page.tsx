@@ -3,6 +3,31 @@
 import { useEffect, useState } from "react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 
+const answerSections = [
+  { title: "Your Business", keys: ["main_goal_choice", "main_goal", "sales_channels", "sales_channel_other", "ideal_customer", "success"] },
+  { title: "Products & Shopping", keys: ["selling_online", "online_store_features", "wholesale_interest", "wholesale_process", "new_products", "new_products_details", "top_products", "inventory", "inventory_details"] },
+  { title: "Your Story & Content", keys: ["brand_story_interest", "brand_story", "brand_message", "photos", "photo_help", "product_details", "reviews_available", "reviews"] },
+  { title: "Customer Experience", keys: ["fulfillment", "shipping", "shipping_rates", "returns_policy", "returns", "contact", "support", "support_expectation"] },
+  { title: "Design & Next Steps", keys: ["design_style", "design", "logo_choice", "social", "social_other", "platform_known", "platform", "access", "timeline", "budget_timeline"] }
+];
+
+const answerLabels: Record<string, string> = {
+  main_goal_choice: "Primary website goal", main_goal: "Additional goals", sales_channels: "Current sales channels",
+  sales_channel_other: "Other sales channels", ideal_customer: "Ideal customer", success: "Three-month success",
+  selling_online: "Online store", online_store_features: "Shopping features", wholesale_interest: "Wholesale / dealer sales",
+  wholesale_process: "Wholesale process", new_products: "Upcoming products", new_products_details: "Upcoming product details",
+  top_products: "Priority products", inventory: "Inventory management", inventory_details: "Inventory details",
+  brand_story_interest: "Company story section", brand_story: "Company story", brand_message: "Brand message",
+  photos: "Available photos and videos", photo_help: "Photography / video help", product_details: "Product details",
+  reviews_available: "Customer testimonials", reviews: "Testimonial sources", fulfillment: "Order fulfillment",
+  shipping: "Shipping process", shipping_rates: "Shipping rates and destinations", returns_policy: "Return policy status",
+  returns: "Return / exchange policy", contact: "Customer contact information", support: "Customer support owner",
+  support_expectation: "Support expectations", design_style: "Visual direction", design: "Design preferences",
+  logo_choice: "Logo and branding", social: "Social and marketing integrations", social_other: "Other integrations",
+  platform_known: "Current website platform", platform: "Platform details", access: "Post-launch support",
+  timeline: "Target launch timing", budget_timeline: "Budget, deadline, and other notes"
+};
+
 type Submission = {
   id: string;
   answers: Record<string, string>;
@@ -164,9 +189,18 @@ export default function AdminPage() {
             ) : submissions.map((submission) => (
               <details className="review-answer" key={submission.id}>
                 <summary><strong>{submission.status === "submitted" ? "Submitted" : "In progress"}</strong> · {submission.id.slice(0, 8)}</summary>
-                {Object.entries(submission.answers || {}).map(([key, value]) => (
-                  <p key={key}><strong>{key.replaceAll("_", " ")}:</strong> {value || "Not answered"}</p>
-                ))}
+                {answerSections.map((group) => {
+                  const entries = group.keys.filter((key) => submission.answers?.[key]);
+                  if (entries.length === 0) return null;
+                  return (
+                    <div className="review-section" key={group.title}>
+                      <h3>{group.title}</h3>
+                      {entries.map((key) => (
+                        <p key={key}><strong>{answerLabels[key] || key}:</strong> {(submission.answers[key] || "").split("|||").filter(Boolean).join(", ")}</p>
+                      ))}
+                    </div>
+                  );
+                })}
               </details>
             ))}
           </div>
