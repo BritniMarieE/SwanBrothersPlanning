@@ -64,6 +64,7 @@ const sections: { title: string; subtitle: string; questions: Question[] }[] = [
     questions: [
       { id: "fulfillment", label: "How are orders currently fulfilled and shipped?", type: "choice", options: ["Packed and shipped by Swan Brothers", "Fulfilled by a third-party service", "A mix of both", "Not selling online yet"] },
       { id: "shipping", label: "Who handles shipping and fulfillment, and how does the process work?", type: "text", placeholder: "Tell us who packs and ships orders...", showIf: { id: "fulfillment", includes: ["Packed and shipped by Swan Brothers", "A mix of both"] } },
+      { id: "shipping_rates", label: "What shipping rates, delivery times, and destinations do you offer?", type: "text", placeholder: "Share any shipping details..." },
       { id: "returns_policy", label: "Do you currently have a return or exchange policy?", type: "choice", options: ["Yes", "No", "Need to create or update one"] },
       { id: "returns", label: "What is your current return or exchange policy?", type: "text", placeholder: "Describe your policy or what you would like it to be...", showIf: { id: "returns_policy", includes: ["Yes", "Need to create or update one"] } },
       { id: "contact", label: "What contact information should customers see?", type: "text", placeholder: "Business email, phone number, contact preferences..." },
