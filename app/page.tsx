@@ -137,8 +137,6 @@ export default function Home() {
   const questionsPerPage = 4;
   const sectionPageCount = Math.max(1, Math.ceil(section.questions.length / questionsPerPage));
   const pageQuestions = section.questions.slice(questionPage * questionsPerPage, (questionPage + 1) * questionsPerPage);
-  const totalPages = visibleSections.reduce((total, item) => total + Math.max(1, Math.ceil(item.questions.length / questionsPerPage)), 0);
-  const completedPages = visibleSections.slice(0, sectionIndex).reduce((total, item) => total + Math.max(1, Math.ceil(item.questions.length / questionsPerPage)), 0) + questionPage;
   const progress = totalQuestions ? Math.round((answeredQuestions / totalQuestions) * 100) : 0;
   const reviewSections = [...visibleSections].sort((a, b) => sections.findIndex((item) => item.title === a.title) - sections.findIndex((item) => item.title === b.title));
 
@@ -211,8 +209,10 @@ export default function Home() {
   function handleContinue() {
     setValidationMessage("");
     const missing = pageQuestions.filter((question) => question.required && !(answers[question.id] || "").trim());
-    if (missing.length) {
-      setValidationMessage("Please complete the required contact details before continuing: " + missing.map((question) => question.label).join(" and ") + ".");
+    const emailValue = (answers.contact_email || "").trim();
+    const invalidEmail = pageQuestions.some((question) => question.id === "contact_email") && emailValue.length > 0 && (!emailValue.includes("@") || !emailValue.includes("."));
+    if (missing.length || invalidEmail) {
+      setValidationMessage(invalidEmail ? "Please enter a valid email address." : "Please complete the required contact details before continuing: " + missing.map((question) => question.label).join(" and ") + ".");
       return;
     }
     if (questionPage < sectionPageCount - 1) setQuestionPage((page) => page + 1);
@@ -261,9 +261,11 @@ export default function Home() {
   async function handleSubmit() {
     setValidationMessage("");
     const missing = ["contact_name", "contact_email"].filter((id) => !(answers[id] || "").trim());
+    const emailValue = (answers.contact_email || "").trim();
+    const invalidEmail = !emailValue.includes("@") || emailValue.lastIndexOf(".") < emailValue.indexOf("@");
     const hasProjectAnswer = visibleQuestions.some((question) => !["contact_name", "contact_email", "contact_company"].includes(question.id) && (answers[question.id] || "").trim());
-    if (missing.length || !hasProjectAnswer) {
-      setValidationMessage(missing.length ? "Please add your name and email address before submitting." : "Please answer at least one project question before submitting.");
+    if (missing.length || invalidEmail || !hasProjectAnswer) {
+      setValidationMessage(missing.length ? "Please add your name and email address before submitting." : invalidEmail ? "Please enter a valid email address." : "Please answer at least one project question before submitting.");
       return;
     }
     setSaveStatus("Submitting…");
