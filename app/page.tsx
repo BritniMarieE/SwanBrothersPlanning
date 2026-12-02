@@ -102,6 +102,7 @@ function getVisibleQuestions(section: typeof sections[number], answers: Answers)
 export default function Home() {
   const [token, setToken] = useState<string | null>(null);
   const [sectionIndex, setSectionIndex] = useState(0);
+  const [questionPage, setQuestionPage] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const [showReview, setShowReview] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -119,6 +120,12 @@ export default function Home() {
   const answeredQuestions = visibleQuestions.filter((question) => (answers[question.id] || "").trim().length > 0).length;
   const progress = Math.round(((sectionIndex + 1) / sections.length) * 100);
   const section = visibleSections[sectionIndex];
+  const questionsPerPage = 4;
+  const sectionPageCount = Math.max(1, Math.ceil(section.questions.length / questionsPerPage));
+  const pageQuestions = section.questions.slice(questionPage * questionsPerPage, (questionPage + 1) * questionsPerPage);
+  const totalPages = visibleSections.reduce((total, item) => total + Math.max(1, Math.ceil(item.questions.length / questionsPerPage)), 0);
+  const completedPages = visibleSections.slice(0, sectionIndex).reduce((total, item) => total + Math.max(1, Math.ceil(item.questions.length / questionsPerPage)), 0) + questionPage;
+  const progress = showReview ? 100 : Math.round((completedPages / totalPages) * 100);
 
   useEffect(() => {
     setToken(new URLSearchParams(window.location.search).get("token") || "");
@@ -259,12 +266,12 @@ export default function Home() {
         <div className="hero-line" />
       </header>
       <section className="form-card">
-        <div className="progress-header"><span>{showReview ? "Final Review" : `SECTION ${sectionIndex + 1} OF ${sections.length}`}</span><span>{progress}% complete</span></div>
+        <div className="progress-header"><span>{showReview ? "Final Review" : `SECTION ${sectionIndex + 1} OF ${sections.length} · PAGE ${questionPage + 1} OF ${sectionPageCount}`}</span><span>{progress}% complete</span></div>
         <div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div>
         {!showReview ? (
           <>
             <div className="section-heading"><h2>{section.title}</h2><p>{section.subtitle}</p></div>
-            <div className="questions">{section.questions.map((question, index) => renderQuestion(question, index))}</div>
+            <div className="questions">{pageQuestions.map((question, index) => renderQuestion(question, questionPage * questionsPerPage + index))}</div>
           </>
         ) : (
           <div className="review">
@@ -284,7 +291,7 @@ export default function Home() {
           <div><div className="answer-count">{answeredQuestions} of {totalQuestions} relevant questions answered</div><p className="save-status" aria-live="polite">{saveStatus}</p></div>
           <div className="form-actions">
             {(sectionIndex > 0 || showReview) && <button type="button" className="back-button" onClick={handleBack}>Back</button>}
-            {!showReview ? <button type="button" className="continue-button" onClick={handleContinue}>{sectionIndex === sections.length - 1 ? "Review Answers" : "Continue"}<span aria-hidden="true"> →</span></button> : <button type="button" className="continue-button" onClick={handleSubmit}>Submit Questionnaire<span aria-hidden="true"> →</span></button>}
+            {!showReview ? <button type="button" className="continue-button" onClick={handleContinue}>{sectionIndex === sections.length - 1 && questionPage === sectionPageCount - 1 ? "Review Answers" : "Continue"}<span aria-hidden="true"> →</span></button> : <button type="button" className="continue-button" onClick={handleSubmit}>Submit Questionnaire<span aria-hidden="true"> →</span></button>}
           </div>
         </footer>
       </section>
