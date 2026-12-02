@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
 const sections = [
@@ -64,8 +63,7 @@ const sections = [
 type Answers = Record<string, string>;
 
 export default function Home() {
-  const searchParams = useSearchParams();
-  const [token, setToken] = useState("");
+  const [token, setToken] = useState<string | null>(null);
   const [sectionIndex, setSectionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const [showReview, setShowReview] = useState(false);
@@ -86,13 +84,14 @@ export default function Home() {
   const progress = Math.round(((sectionIndex + 1) / sections.length) * 100);
 
   useEffect(() => {
-    setToken(searchParams.get("token") || "");
-  }, [searchParams]);
+    setToken(new URLSearchParams(window.location.search).get("token") || "");
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
 
     async function loadSubmission() {
+      if (token === null) return;
       if (!token) {
         setLoading(false);
         setLoadError("This questionnaire needs the private access link from Swan Brothers.");
