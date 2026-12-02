@@ -23,6 +23,10 @@ const sections: { title: string; subtitle: string; questions: Question[] }[] = [
       { id: "main_goal_choice", label: "What is the biggest thing you want the new website to accomplish?", type: "choice", options: ["Sell products directly online", "Grow wholesale accounts", "Build brand awareness", "Tell the Swan Brothers story", "A combination of these", "We're still figuring that out"] },
       { id: "wholesale_growth_priorities", label: "What would help you grow wholesale accounts?", type: "multi", options: ["Make it easier for new dealers to apply", "Give existing dealers access to wholesale pricing", "Allow dealers to place orders online", "Make product catalogs and line sheets easy to access", "Help retailers discover and contact Swan Brothers", "Not sure yet"], showIf: { id: "main_goal_choice", includes: ["Grow wholesale accounts", "A combination of these"] } },
       { id: "wholesale_growth_details", label: "Tell us a little more about the wholesale growth you're looking for.", type: "text", placeholder: "For example: types of retailers you want to reach, current challenges, or goals...", showIf: { id: "main_goal_choice", includes: ["Grow wholesale accounts", "A combination of these"] } },
+      { id: "awareness_priorities", label: "What would you most like more people to know about Swan Brothers Outdoors?", type: "multi", options: ["The Hail Mary and Drifter products", "What makes the products different", "The brothers and the story behind the brand", "The Realism Without Sacrifice philosophy", "Where to buy / find a dealer", "Not sure yet"], showIf: { id: "main_goal_choice", includes: ["Build brand awareness", "A combination of these"] } },
+      { id: "awareness_details", label: "Are there particular audiences, communities, or places you'd like to reach?", type: "text", placeholder: "For example: elk hunters, hunting retailers, regional communities, or outdoor creators...", showIf: { id: "main_goal_choice", includes: ["Build brand awareness", "A combination of these"] } },
+      { id: "story_goal_details", label: "What parts of the Swan Brothers story would you most like visitors to understand?", type: "multi", options: ["How the business started", "The brothers' hunting experience", "The values behind the products", "How products are designed and tested", "The people and community behind the brand", "Not sure yet"], showIf: { id: "main_goal_choice", includes: ["Tell the Swan Brothers story", "A combination of these"] } },
+      { id: "goal_guidance", label: "What are you hoping the new website will help you figure out?", type: "multi", options: ["How to sell more products", "How to attract and support dealers", "How to explain the brand and products", "What features a modern website should have", "What to prioritize first"], showIf: { id: "main_goal_choice", includes: ["We're still figuring that out"] } },
       { id: "main_goal", label: "Anything else you want the website to accomplish?", type: "text", placeholder: "Tell us about any other goals...", help: "Optional" },
       { id: "sales_channels", label: "How do customers buy from you today?", type: "multi", options: ["Online store", "Retail stores / dealers", "Direct sales", "Shows and events", "Social media", "Not selling yet", "Other"] },
       { id: "sales_channel_other", label: "Tell us about the other ways customers buy from you.", type: "text", placeholder: "Add any details...", showIf: { id: "sales_channels", includes: ["Other"] } },
@@ -256,19 +260,20 @@ export default function Home() {
   if (loading) return <main className="planner"><section className="form-card"><p className="save-status">Opening your secure questionnaire…</p></section></main>;
 
   if (loadError) {
-    return <main className="planner"><header className="hero"><div className="brand-mark">SB</div><p className="eyebrow">SWAN BROTHERS OUTDOORS</p><h1>Private Project Questionnaire</h1></header><section className="form-card"><p className="review-note">{loadError}</p></section></main>;
+    return <main className="planner"><header className="hero"><div className="brand-logo"><img src="https://swanbrothersoutdoors.net/cdn/shop/files/swanbro10.png?v=1736277312&width=600" alt="Swan Brothers Outdoors logo" /></div><p className="eyebrow">SWAN BROTHERS OUTDOORS</p><h1>Private Project Questionnaire</h1></header><section className="form-card"><p className="review-note">{loadError}</p></section></main>;
   }
 
   if (submitted) {
-    return <main className="planner"><header className="hero"><div className="brand-mark">SB</div><p className="eyebrow">SWAN BROTHERS OUTDOORS</p><h1>Thank You.</h1><p className="hero-description">Your answers have been securely submitted. We appreciate you taking the time to help shape the next chapter of Swan Brothers Outdoors.</p></header><section className="form-card"><p className="save-status">{saveStatus}</p></section></main>;
+    return <main className="planner"><header className="hero"><div className="brand-logo"><img src="https://swanbrothersoutdoors.net/cdn/shop/files/swanbro10.png?v=1736277312&width=600" alt="Swan Brothers Outdoors logo" /></div><p className="eyebrow">SWAN BROTHERS OUTDOORS</p><h1>Thank You.</h1><p className="hero-description">Your answers have been securely submitted. We appreciate you taking the time to help shape the next chapter of Swan Brothers Outdoors.</p><p className="hero-welcome">We'll review your goals and use your answers to outline a website direction, recommended features, and practical next steps. Thank you for helping shape what's next.</p></header><section className="form-card"><p className="save-status">{saveStatus}</p></section></main>;
   }
 
   return (
     <main className="planner">
       <header className="hero">
-        <div className="brand-mark">SB</div>
+        <div className="brand-logo"><img src="https://swanbrothersoutdoors.net/cdn/shop/files/swanbro10.png?v=1736277312&width=600" alt="Swan Brothers Outdoors logo" /></div>
         <p className="eyebrow">SWAN BROTHERS OUTDOORS</p>
         <p className="hero-tagline">Realism Without Sacrifice</p>
+        <p className="hero-welcome">There are no wrong answers. We want to understand your business, your goals, and what matters most to you before we recommend a direction.</p>
         <h1>Website Questionnaire</h1>
         <p className="hero-description">We're rebuilding <strong>swanbrothersoutdoors.net</strong> — and before we touch a thing, we want it built around what <strong>you</strong> actually want. Answer what you can below. Short answers are fine, bullet points are fine, and you can skip anything you're not sure about yet.</p>
         <div className="hero-line" />
@@ -276,6 +281,9 @@ export default function Home() {
       <section className="form-card">
         <div className="progress-header"><span>{showReview ? "Final Review" : `SECTION ${sectionIndex + 1} OF ${sections.length} · PAGE ${questionPage + 1} OF ${sectionPageCount}`}</span><span>{progress}% complete</span></div>
         <div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div>
+        <nav className="journey-steps" aria-label="Questionnaire sections">
+          {sections.map((item, index) => <div key={item.title} className={`journey-step${index === sectionIndex && !showReview ? " active" : index < sectionIndex || showReview ? " complete" : ""}`}><span className="journey-dot">{index < sectionIndex || showReview ? "✓" : index + 1}</span><span>{["Business", "Products", "Story", "Customers", "Design"][index]}</span></div>)}
+        </nav>
         {!showReview ? (
           <>
             <div className="section-heading"><h2>{section.title}</h2><p>{section.subtitle}</p></div>
@@ -292,11 +300,11 @@ export default function Home() {
                 ))}
               </div>
             ))}
-            <p className="review-note">Your answers are saved automatically. Submit when you're ready.</p>
+            <p className="review-note">Your answers are saved automatically. Submit when you're ready. After submission, we'll review your goals and use your answers to outline a website direction, recommended features, and practical next steps. You don't need to have every detail figured out yet.</p>
           </div>
         )}
         <footer className="form-footer">
-          <div><div className="answer-count">{answeredQuestions} of {totalQuestions} relevant questions answered</div><p className="save-status" aria-live="polite">{saveStatus}</p></div>
+          <div><div className="answer-count">{answeredQuestions} of {totalQuestions} relevant questions answered</div><p className="save-reassurance">Your answers save automatically.</p><p className="save-status" aria-live="polite">{saveStatus}</p></div>
           <div className="form-actions">
             {(sectionIndex > 0 || questionPage > 0 || showReview) && <button type="button" className="back-button" onClick={handleBack}>Back</button>}
             {!showReview ? <button type="button" className="continue-button" onClick={handleContinue}>{sectionIndex === sections.length - 1 && questionPage === sectionPageCount - 1 ? "Review Answers" : "Continue"}<span aria-hidden="true"> →</span></button> : <button type="button" className="continue-button" onClick={handleSubmit}>Submit Questionnaire<span aria-hidden="true"> →</span></button>}
