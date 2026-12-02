@@ -8,7 +8,8 @@ type Condition = { id: string; includes: string[] };
 type Question = {
   id: string;
   label: string;
-  type: "choice" | "multi" | "text";
+  type: "choice" | "multi" | "text" | "email" | "upload" | "color";
+  required?: boolean;
   options?: string[];
   placeholder?: string;
   help?: string;
@@ -21,6 +22,9 @@ const sections: { title: string; subtitle: string; questions: Question[] }[] = [
     subtitle: "Let's start with the big picture and what you want the website to do.",
     questions: [
       { id: "main_goal_choice", label: "What is the biggest thing you want the new website to accomplish?", type: "choice", options: ["Sell products directly online", "Grow wholesale accounts", "Build brand awareness", "Tell the Swan Brothers story", "A combination of these", "We're still figuring that out"] },
+      { id: "contact_name", label: "What's your name?", type: "text", placeholder: "First and last name", required: true },
+      { id: "contact_email", label: "What's the best email address to reach you?", type: "email", placeholder: "you@example.com", required: true },
+      { id: "contact_company", label: "What's your role with Swan Brothers Outdoors?", type: "text", placeholder: "Owner, co-founder, team member, etc." },
       { id: "wholesale_growth_priorities", label: "What would help you grow wholesale accounts?", type: "multi", options: ["Make it easier for new dealers to apply", "Give existing dealers access to wholesale pricing", "Allow dealers to place orders online", "Make product catalogs and line sheets easy to access", "Help retailers discover and contact Swan Brothers", "Not sure yet"], showIf: { id: "main_goal_choice", includes: ["Grow wholesale accounts", "A combination of these"] } },
       { id: "wholesale_growth_details", label: "Tell us a little more about the wholesale growth you're looking for.", type: "text", placeholder: "For example: types of retailers you want to reach, current challenges, or goals...", showIf: { id: "main_goal_choice", includes: ["Grow wholesale accounts", "A combination of these"] } },
       { id: "awareness_priorities", label: "What would you most like more people to know about Swan Brothers Outdoors?", type: "multi", options: ["The Hail Mary and Drifter products", "What makes the products different", "The brothers and the story behind the brand", "The Realism Without Sacrifice philosophy", "Where to buy / find a dealer", "Not sure yet"], showIf: { id: "main_goal_choice", includes: ["Build brand awareness", "A combination of these"] } },
@@ -57,6 +61,7 @@ const sections: { title: string; subtitle: string; questions: Question[] }[] = [
       { id: "brand_story", label: "What should customers know about the brothers and the story behind the business?", type: "text", placeholder: "Share the story, values, history, and personality...", showIf: { id: "brand_story_interest", includes: ["Yes, definitely", "Maybe"] } },
       { id: "brand_message", label: "What does “Realism Without Sacrifice” mean to your business?", type: "text", placeholder: "Tell us what this message means to you..." },
       { id: "photos", label: "What photos or videos do you currently have available?", type: "multi", options: ["Product photography", "Hunting / field photos", "Lifestyle / brand photography", "Videos", "Customer photos or videos", "Very little content so far"] },
+      { id: "brand_assets", label: "Upload any logos, product photos, brand guides, or examples you'd like us to see.", type: "upload", placeholder: "Choose files to upload" },
       { id: "photo_help", label: "Would you like help planning or creating additional photography or video?", type: "choice", options: ["Yes", "No", "Maybe"] },
       { id: "product_details", label: "What product specifications or demonstrations should we include for Hail Mary and Drifter?", type: "text", placeholder: "List details, features, comparisons, or demonstrations..." },
       { id: "reviews_available", label: "Do you have customer reviews or testimonials we can use?", type: "choice", options: ["Yes", "No", "Not sure"] },
@@ -83,6 +88,7 @@ const sections: { title: string; subtitle: string; questions: Question[] }[] = [
     questions: [
       { id: "design_style", label: "Which visual direction feels closest to the brand?", type: "multi", options: ["Rugged / outdoors", "Clean / modern", "Premium / high-end", "Bold / tactical", "Minimal / product-focused", "Traditional hunting heritage", "Not sure"] },
       { id: "design", label: "What colors, websites, or visual details do you like or dislike?", type: "text", placeholder: "Share examples, colors, or anything you want us to avoid..." },
+      { id: "brand_color", label: "Is there a specific brand color you'd like us to consider?", type: "color", help: "Use the picker to choose a color, or leave it blank if you don't have one in mind." },
       { id: "logo_choice", label: "Should we continue using the existing elk logo and branding?", type: "choice", options: ["Keep it as is", "Refresh / modernize it", "Explore a new direction", "Not sure"] },
       { id: "social", label: "Which social media accounts and marketing tools should connect to the website?", type: "multi", options: ["Instagram", "Facebook", "YouTube", "TikTok", "Email newsletter", "Google Analytics", "Other", "None right now"] },
       { id: "social_other", label: "Which other platforms or tools should connect?", type: "text", placeholder: "List any additional tools...", showIf: { id: "social", includes: ["Other"] } },
@@ -90,7 +96,8 @@ const sections: { title: string; subtitle: string; questions: Question[] }[] = [
       { id: "platform", label: "If you know, tell us the platform and any important details.", type: "text", placeholder: "Platform name, account owner, connected services...", showIf: { id: "platform_known", includes: ["Shopify", "WordPress / WooCommerce", "Wix / Squarespace", "Another platform"] } },
       { id: "access", label: "What kind of help would you like after the redesign?", type: "choice", options: ["Complete handoff so we manage it", "Ongoing maintenance and support", "Occasional updates as needed", "Not sure yet"] },
       { id: "timeline", label: "When would you ideally like the new website to launch?", type: "choice", options: ["As soon as practical", "Within 1–3 months", "Within 3–6 months", "More than 6 months", "No firm deadline"] },
-      { id: "budget_timeline", label: "Is there a preferred budget, deadline, or anything else we should know?", type: "text", placeholder: "Share any project constraints, goals, or final thoughts..." }
+      { id: "budget_range", label: "Do you have a budget range in mind for the website project?", type: "choice", options: ["Under $2,500", "$2,500–$5,000", "$5,000–$10,000", "$10,000–$20,000", "$20,000+", "I'd like a recommendation", "Prefer to discuss this"] },
+      { id: "budget_timeline", label: "Any other budget considerations, deadline details, or final thoughts?", type: "text", placeholder: "Share any project constraints, goals, or final thoughts..." }
     ]
   }
 ];
@@ -116,6 +123,8 @@ export default function Home() {
   const [saveStatus, setSaveStatus] = useState("Connecting securely…");
   const [loadError, setLoadError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [validationMessage, setValidationMessage] = useState("");
+  const [uploadMessage, setUploadMessage] = useState("");
 
   const visibleSections = useMemo(() => sections.map((section) => ({
     ...section,
@@ -130,7 +139,8 @@ export default function Home() {
   const pageQuestions = section.questions.slice(questionPage * questionsPerPage, (questionPage + 1) * questionsPerPage);
   const totalPages = visibleSections.reduce((total, item) => total + Math.max(1, Math.ceil(item.questions.length / questionsPerPage)), 0);
   const completedPages = visibleSections.slice(0, sectionIndex).reduce((total, item) => total + Math.max(1, Math.ceil(item.questions.length / questionsPerPage)), 0) + questionPage;
-  const progress = showReview ? 100 : Math.round((completedPages / totalPages) * 100);
+  const progress = totalQuestions ? Math.round((answeredQuestions / totalQuestions) * 100) : 0;
+  const reviewSections = [...visibleSections].sort((a, b) => sections.findIndex((item) => item.title === a.title) - sections.findIndex((item) => item.title === b.title));
 
   useEffect(() => {
     setToken(new URLSearchParams(window.location.search).get("token") || "");
@@ -199,6 +209,12 @@ export default function Home() {
   }
 
   function handleContinue() {
+    setValidationMessage("");
+    const missing = pageQuestions.filter((question) => question.required && !(answers[question.id] || "").trim());
+    if (missing.length) {
+      setValidationMessage("Please complete the required contact details before continuing: " + missing.map((question) => question.label).join(" and ") + ".");
+      return;
+    }
     if (questionPage < sectionPageCount - 1) setQuestionPage((page) => page + 1);
     else if (sectionIndex < sections.length - 1) { setSectionIndex((previous) => previous + 1); setQuestionPage(0); }
     else setShowReview(true);
@@ -212,7 +228,44 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function goToSection(index: number) {
+    setSectionIndex(index);
+    setQuestionPage(0);
+    setShowReview(false);
+    setValidationMessage("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function handleUpload(questionId: string, files: FileList | null) {
+    if (!files?.length) return;
+    setUploadMessage("Uploading files…");
+    const uploaded: string[] = (answers[questionId] || "").split("|||").filter(Boolean);
+    for (const file of Array.from(files)) {
+      if (file.size > 15 * 1024 * 1024) {
+        setUploadMessage(file.name + " is larger than 15 MB and was skipped.");
+        continue;
+      }
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = crypto.randomUUID() + "-" + safeName;
+      const { error } = await supabase.storage.from("planner-uploads").upload(path, file, { upsert: false });
+      if (error) {
+        setUploadMessage("Upload failed: " + error.message + ". Please try again.");
+        return;
+      }
+      uploaded.push(path);
+      updateAnswer(questionId, uploaded.join("|||"));
+    }
+    setUploadMessage("Your files have been uploaded.");
+  }
+
   async function handleSubmit() {
+    setValidationMessage("");
+    const missing = ["contact_name", "contact_email"].filter((id) => !(answers[id] || "").trim());
+    const hasProjectAnswer = visibleQuestions.some((question) => !["contact_name", "contact_email", "contact_company"].includes(question.id) && (answers[question.id] || "").trim());
+    if (missing.length || !hasProjectAnswer) {
+      setValidationMessage(missing.length ? "Please add your name and email address before submitting." : "Please answer at least one project question before submitting.");
+      return;
+    }
     setSaveStatus("Submitting…");
     const visibleAnswers = Object.fromEntries(visibleQuestions.map((question) => [question.id, answers[question.id] || ""]));
     const { error } = await supabase.rpc("submit_planner_submission", { p_access_token: token, p_answers: visibleAnswers });
@@ -231,27 +284,28 @@ export default function Home() {
         <label htmlFor={question.id}><span className="question-number">{String(index + 1).padStart(2, "0")}</span>{question.label}</label>
         {question.help && <p className="question-help">{question.help}</p>}
         {question.type === "text" ? (
-          <textarea id={question.id} value={answers[question.id] || ""} onChange={(event) => updateAnswer(question.id, event.target.value)} placeholder={question.placeholder} rows={3} />
+          <textarea id={question.id} value={answers[question.id] || ""} onChange={(event) => updateAnswer(question.id, event.target.value)} placeholder={question.placeholder} rows={3} required={question.required} />
+        ) : question.type === "email" ? (
+          <input id={question.id} type="email" value={answers[question.id] || ""} onChange={(event) => updateAnswer(question.id, event.target.value)} placeholder={question.placeholder} required={question.required} autoComplete="email" />
+        ) : question.type === "upload" ? (
+          <div className="upload-control"><input id={question.id} type="file" multiple accept="image/*,video/mp4,application/pdf" onChange={(event) => handleUpload(question.id, event.target.files)} /><p className="optional-label">Images, MP4 videos, or PDFs · Up to 15 MB per file</p>{selected.length > 0 && <p className="upload-list">{selected.map((path) => path.replace(/^.*-/, "")).join(" · ")}</p>}<p className="save-status" aria-live="polite">{uploadMessage}</p></div>
+        ) : question.type === "color" ? (
+          <div className="color-control"><input id={question.id} type="color" value={answers[question.id] || "#d9a441"} onChange={(event) => updateAnswer(question.id, event.target.value)} /><span>{answers[question.id] || "No color selected"}</span><button type="button" className="edit-button" onClick={() => updateAnswer(question.id, "")}>Clear</button></div>
         ) : (
           <div className="choice-grid" role={question.type === "multi" ? "group" : "radiogroup"} aria-label={question.label}>
             {question.options?.map((option) => {
               const active = selected.includes(option);
               return (
-                <button
-                  type="button"
-                  key={option}
-                  className={`choice-option${active ? " selected" : ""}`}
-                  aria-pressed={active}
-                  onClick={() => question.type === "multi" ? toggleMultiAnswer(question.id, option) : updateAnswer(question.id, option)}
-                >
-                  <span className="choice-indicator">{active ? "✓" : question.type === "multi" ? "+" : ""}</span>
+                <button type="button" key={option} className={"choice-option " + (question.type === "multi" ? "multi-choice" : "single-choice") + (active ? " selected" : "")} role={question.type === "multi" ? "checkbox" : "radio"} aria-checked={active} onClick={() => question.type === "multi" ? toggleMultiAnswer(question.id, option) : updateAnswer(question.id, option)}>
+                  <span className="choice-indicator">{question.type === "multi" ? (active ? "✓" : "+") : ""}</span>
                   {option}
                 </button>
               );
             })}
           </div>
         )}
-        {question.type === "text" && <span className="optional-label">Optional · Your answer</span>}
+        {question.required && <span className="required-label">Required</span>}
+        {["text", "email"].includes(question.type) && !question.required && <span className="optional-label">Optional · Your answer</span>}
         {question.type === "multi" && <span className="optional-label">Select all that apply</span>}
       </div>
     );
@@ -282,7 +336,11 @@ export default function Home() {
         <div className="progress-header"><span>{showReview ? "Final Review" : `SECTION ${sectionIndex + 1} OF ${sections.length} · PAGE ${questionPage + 1} OF ${sectionPageCount}`}</span><span>{progress}% complete</span></div>
         <div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div>
         <nav className="journey-steps" aria-label="Questionnaire sections">
-          {sections.map((item, index) => <div key={item.title} className={`journey-step${index === sectionIndex && !showReview ? " active" : index < sectionIndex || showReview ? " complete" : ""}`}><span className="journey-dot">{index < sectionIndex || showReview ? "✓" : index + 1}</span><span>{["Business", "Products", "Story", "Customers", "Design"][index]}</span></div>)}
+          {sections.map((item, index) => {
+            const sectionAnswers = visibleSections[index].questions.filter((question) => (answers[question.id] || "").trim()).length;
+            const sectionComplete = sectionAnswers > 0 && (index < sectionIndex || showReview);
+            return <button type="button" key={item.title} className={"journey-step" + (index === sectionIndex && !showReview ? " active" : sectionComplete ? " complete" : "")} aria-current={index === sectionIndex && !showReview ? "step" : undefined} onClick={() => goToSection(index)}><span className="journey-dot">{sectionComplete ? "✓" : index + 1}</span><span>{["Business", "Products", "Story", "Customers", "Design"][index]}</span></button>;
+          })}
         </nav>
         {!showReview ? (
           <>
@@ -292,7 +350,7 @@ export default function Home() {
         ) : (
           <div className="review">
             <div className="section-heading"><h2>Review Your Answers</h2><p>Only the questions relevant to your selections are shown below. You can go back and make changes before submitting.</p></div>
-            {visibleSections.map((item, index) => (
+            {reviewSections.map((item, index) => (
               <div className="review-section" key={item.title}>
                 <div className="review-title"><h3>{item.title}</h3><button type="button" className="edit-button" onClick={() => { setSectionIndex(index); setQuestionPage(0); setShowReview(false); }}>Edit</button></div>
                 {item.questions.map((question) => (
@@ -303,6 +361,7 @@ export default function Home() {
             <p className="review-note">Your answers are saved automatically. Submit when you're ready. After submission, we'll review your goals and use your answers to outline a website direction, recommended features, and practical next steps. You don't need to have every detail figured out yet.</p>
           </div>
         )}
+        {validationMessage && <p className="validation-message" role="alert">{validationMessage}</p>}
         <footer className="form-footer">
           <div><div className="answer-count">{answeredQuestions} of {totalQuestions} relevant questions answered</div><p className="save-reassurance">Your answers save automatically.</p><p className="save-status" aria-live="polite">{saveStatus}</p></div>
           <div className="form-actions">
