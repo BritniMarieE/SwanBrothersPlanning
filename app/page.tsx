@@ -3,64 +3,101 @@
 import { useEffect, useMemo, useState } from "react";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 
-const sections = [
+type Answers = Record<string, string>;
+type Condition = { id: string; includes: string[] };
+type Question = {
+  id: string;
+  label: string;
+  type: "choice" | "multi" | "text";
+  options?: string[];
+  placeholder?: string;
+  help?: string;
+  showIf?: Condition;
+};
+
+const sections: { title: string; subtitle: string; questions: Question[] }[] = [
   {
     title: "Your Business",
-    subtitle: "Let's start with the big picture.",
+    subtitle: "Let's start with the big picture and what you want the website to do.",
     questions: [
-      { id: "main_goal", label: "What is the most important goal for the new website?", placeholder: "For example: sell more products, grow brand awareness, attract wholesale buyers..." },
-      { id: "success", label: "What would make you say the new website is successful after 3 months?", placeholder: "Tell us what you would like to see happen..." },
-      { id: "ideal_customer", label: "Who is your ideal customer?", placeholder: "Describe the people most likely to buy your products..." },
-      { id: "top_products", label: "Which products are most important to sell?", placeholder: "List your priority products..." }
+      { id: "main_goal_choice", label: "What is the biggest thing you want the new website to accomplish?", type: "choice", options: ["Sell products directly online", "Grow wholesale accounts", "Build brand awareness", "Tell the Swan Brothers story", "A combination of these", "We're still figuring that out"] },
+      { id: "main_goal", label: "Anything else you want the website to accomplish?", type: "text", placeholder: "Tell us about any other goals...", help: "Optional" },
+      { id: "sales_channels", label: "How do customers buy from you today?", type: "multi", options: ["Online store", "Retail stores / dealers", "Direct sales", "Shows and events", "Social media", "Not selling yet", "Other"] },
+      { id: "sales_channel_other", label: "Tell us about the other ways customers buy from you.", type: "text", placeholder: "Add any details...", showIf: { id: "sales_channels", includes: ["Other"] } },
+      { id: "ideal_customer", label: "Who is your ideal customer?", type: "text", placeholder: "Describe the people most likely to buy your products..." },
+      { id: "success", label: "What would make you say the new website is successful after 3 months?", type: "text", placeholder: "For example: more sales, more dealer inquiries, stronger brand recognition..." }
     ]
   },
   {
     title: "Products & Shopping",
-    subtitle: "Help us understand what you're selling.",
+    subtitle: "We'll tailor these questions to the way you sell.",
     questions: [
-      { id: "new_products", label: "Are there any new products you plan to launch?", placeholder: "Tell us about upcoming products..." },
-      { id: "product_changes", label: "Are there products, sizes, or colors that should be added, removed, or changed?", placeholder: "Describe any changes..." },
-      { id: "inventory", label: "How do you currently manage inventory and sold-out products?", placeholder: "Tell us how inventory is handled..." },
-      { id: "promotions", label: "Would you like sales, bundles, or special pricing options?", placeholder: "Describe any promotions you'd like..." }
+      { id: "selling_online", label: "Should customers be able to purchase products directly on the website?", type: "choice", options: ["Yes, a full online store", "No, showcase products only", "Not sure yet"] },
+      { id: "online_store_features", label: "Which online shopping features would you need?", type: "multi", options: ["Shopping cart and checkout", "Credit / debit card payments", "Shipping rate calculations", "Discount codes", "Product bundles", "Customer accounts", "Order tracking", "Not sure"], showIf: { id: "selling_online", includes: ["Yes, a full online store"] } },
+      { id: "wholesale_interest", label: "Would you like the website to support wholesale or dealer sales?", type: "choice", options: ["Yes", "No", "Maybe in the future"] },
+      { id: "wholesale_process", label: "How should retailers or dealers work with you?", type: "multi", options: ["Apply for a wholesale account", "Log in to see wholesale pricing", "Place orders online", "Download a line sheet / catalog", "Contact us to place orders", "Not sure yet"], showIf: { id: "wholesale_interest", includes: ["Yes", "Maybe in the future"] } },
+      { id: "new_products", label: "Are there new products you plan to launch?", type: "choice", options: ["Yes", "No", "Possibly / not finalized"] },
+      { id: "new_products_details", label: "Tell us about upcoming products and launch timing.", type: "text", placeholder: "Product names, estimated dates, details...", showIf: { id: "new_products", includes: ["Yes", "Possibly / not finalized"] } },
+      { id: "top_products", label: "Which products should receive the most attention on the website?", type: "text", placeholder: "For example: Hail Mary, Drifter, or upcoming products..." },
+      { id: "inventory", label: "How do you manage inventory and sold-out products?", type: "choice", options: ["Inventory is tracked automatically", "We update stock manually", "Products are made to order", "We don't track inventory online", "Not sure"] },
+      { id: "inventory_details", label: "Anything we should know about inventory, product options, or bundles?", type: "text", placeholder: "Sizes, colors, variations, limited runs, bundles...", showIf: { id: "inventory", includes: ["We update stock manually", "Products are made to order", "We don't track inventory online"] } }
     ]
   },
   {
     title: "Your Story & Content",
-    subtitle: "Show customers what makes Swan Brothers different.",
+    subtitle: "Show customers what makes Swan Brothers Outdoors different.",
     questions: [
-      { id: "brand_story", label: "Would you like to share more about the brothers and the story behind the business?", placeholder: "What should customers know about you?" },
-      { id: "brand_message", label: "What does “Realism Without Sacrifice” mean to your business?", placeholder: "Tell us what this message means to you..." },
-      { id: "photos", label: "Do you have hunting, product, or lifestyle photos and videos you'd like featured?", placeholder: "Describe what you have available..." },
-      { id: "product_details", label: "What product specifications or demonstrations should we include for Hail Mary and Drifter?", placeholder: "List details, features, or demonstrations..." },
-      { id: "reviews", label: "Do you have customer reviews or testimonials we can use?", placeholder: "Tell us where these can be found..." }
+      { id: "brand_story_interest", label: "Would you like a section telling the story of the brothers and the business?", type: "choice", options: ["Yes, definitely", "Maybe", "No, keep the focus on products"] },
+      { id: "brand_story", label: "What should customers know about the brothers and the story behind the business?", type: "text", placeholder: "Share the story, values, history, and personality...", showIf: { id: "brand_story_interest", includes: ["Yes, definitely", "Maybe"] } },
+      { id: "brand_message", label: "What does “Realism Without Sacrifice” mean to your business?", type: "text", placeholder: "Tell us what this message means to you..." },
+      { id: "photos", label: "What photos or videos do you currently have available?", type: "multi", options: ["Product photography", "Hunting / field photos", "Lifestyle / brand photography", "Videos", "Customer photos or videos", "Very little content so far"] },
+      { id: "photo_help", label: "Would you like help planning or creating additional photography or video?", type: "choice", options: ["Yes", "No", "Maybe"] },
+      { id: "product_details", label: "What product specifications or demonstrations should we include for Hail Mary and Drifter?", type: "text", placeholder: "List details, features, comparisons, or demonstrations..." },
+      { id: "reviews_available", label: "Do you have customer reviews or testimonials we can use?", type: "choice", options: ["Yes", "No", "Not sure"] },
+      { id: "reviews", label: "Where can we find customer reviews or testimonials?", type: "text", placeholder: "Website, social media, email, or other source...", showIf: { id: "reviews_available", includes: ["Yes"] } }
     ]
   },
   {
     title: "Customer Experience",
-    subtitle: "Let's make shopping simple and clear.",
+    subtitle: "Let's make it easy for customers to get what they need.",
     questions: [
-      { id: "shipping", label: "How are orders currently fulfilled and shipped?", placeholder: "Who packs and ships orders?" },
-      { id: "shipping_rates", label: "What shipping rates, delivery times, and destinations do you offer?", placeholder: "Share any shipping details..." },
-      { id: "returns", label: "What is your return or exchange policy?", placeholder: "Describe your current policy..." },
-      { id: "contact", label: "What contact information should customers see?", placeholder: "Business email, phone number, contact preferences..." },
-      { id: "support", label: "Who will respond to customer questions, and how quickly?", placeholder: "Tell us who handles customer support..." }
+      { id: "fulfillment", label: "How are orders currently fulfilled and shipped?", type: "choice", options: ["Packed and shipped by Swan Brothers", "Fulfilled by a third-party service", "A mix of both", "Not selling online yet"] },
+      { id: "shipping", label: "Who handles shipping and fulfillment, and how does the process work?", type: "text", placeholder: "Tell us who packs and ships orders...", showIf: { id: "fulfillment", includes: ["Packed and shipped by Swan Brothers", "A mix of both"] } },
+      { id: "shipping_rates", label: "What shipping rates, delivery times, and destinations do you offer?", type: "text", placeholder: "Share any shipping details...", showIf: { id: "selling_online", includes: ["Yes, a full online store"] } },
+      { id: "returns_policy", label: "Do you currently have a return or exchange policy?", type: "choice", options: ["Yes", "No", "Need to create or update one"] },
+      { id: "returns", label: "What is your current return or exchange policy?", type: "text", placeholder: "Describe your policy or what you would like it to be...", showIf: { id: "returns_policy", includes: ["Yes", "Need to create or update one"] } },
+      { id: "contact", label: "What contact information should customers see?", type: "text", placeholder: "Business email, phone number, contact preferences..." },
+      { id: "support", label: "Who will respond to customer questions?", type: "choice", options: ["One of the brothers", "A team member", "Shared responsibility", "Not decided yet"] },
+      { id: "support_expectation", label: "Are there response-time expectations or support details we should communicate?", type: "text", placeholder: "For example: response within one business day...", showIf: { id: "support", includes: ["One of the brothers", "A team member", "Shared responsibility"] } }
     ]
   },
   {
     title: "Design & Next Steps",
-    subtitle: "Let's bring the vision together.",
+    subtitle: "A few final details will help us plan the right solution.",
     questions: [
-      { id: "design", label: "What look and feel do you envision for the new website?", placeholder: "For example: dark colors, yellow and orange accents, rugged outdoor photography..." },
-      { id: "logo", label: "Should we continue using the existing elk logo and branding?", placeholder: "Tell us what you'd like to keep or change..." },
-      { id: "social", label: "Which social media accounts and marketing tools should connect to the website?", placeholder: "Instagram, Facebook, email newsletter, etc..." },
-      { id: "platform", label: "Do you know which platform currently runs your website and online store?", placeholder: "For example: Shopify, WordPress, or something else. It's okay if you're not sure." },
-      { id: "access", label: "What kind of help would you like after the redesign?", placeholder: "Ongoing maintenance, occasional updates, or a complete handoff..." },
-      { id: "budget_timeline", label: "Do you have a preferred budget or timeline for this project?", placeholder: "Share any goals or deadlines..." }
+      { id: "design_style", label: "Which visual direction feels closest to the brand?", type: "multi", options: ["Rugged / outdoors", "Clean / modern", "Premium / high-end", "Bold / tactical", "Minimal / product-focused", "Traditional hunting heritage", "Not sure"] },
+      { id: "design", label: "What colors, websites, or visual details do you like or dislike?", type: "text", placeholder: "Share examples, colors, or anything you want us to avoid..." },
+      { id: "logo_choice", label: "Should we continue using the existing elk logo and branding?", type: "choice", options: ["Keep it as is", "Refresh / modernize it", "Explore a new direction", "Not sure"] },
+      { id: "social", label: "Which social media accounts and marketing tools should connect to the website?", type: "multi", options: ["Instagram", "Facebook", "YouTube", "TikTok", "Email newsletter", "Google Analytics", "Other", "None right now"] },
+      { id: "social_other", label: "Which other platforms or tools should connect?", type: "text", placeholder: "List any additional tools...", showIf: { id: "social", includes: ["Other"] } },
+      { id: "platform_known", label: "Do you know which platform currently runs your website and online store?", type: "choice", options: ["Shopify", "WordPress / WooCommerce", "Wix / Squarespace", "Another platform", "I don't know"] },
+      { id: "platform", label: "If you know, tell us the platform and any important details.", type: "text", placeholder: "Platform name, account owner, connected services...", showIf: { id: "platform_known", includes: ["Shopify", "WordPress / WooCommerce", "Wix / Squarespace", "Another platform"] } },
+      { id: "access", label: "What kind of help would you like after the redesign?", type: "choice", options: ["Complete handoff so we manage it", "Ongoing maintenance and support", "Occasional updates as needed", "Not sure yet"] },
+      { id: "timeline", label: "When would you ideally like the new website to launch?", type: "choice", options: ["As soon as practical", "Within 1–3 months", "Within 3–6 months", "More than 6 months", "No firm deadline"] },
+      { id: "budget_timeline", label: "Is there a preferred budget, deadline, or anything else we should know?", type: "text", placeholder: "Share any project constraints, goals, or final thoughts..." }
     ]
   }
 ];
 
-type Answers = Record<string, string>;
+function questionIsVisible(question: Question, answers: Answers) {
+  if (!question.showIf) return true;
+  const selected = answers[question.showIf.id] || "";
+  return question.showIf.includes.some((option) => selected.split("|||").includes(option));
+}
+
+function getVisibleQuestions(section: typeof sections[number], answers: Answers) {
+  return section.questions.filter((question) => questionIsVisible(question, answers));
+}
 
 export default function Home() {
   const [token, setToken] = useState<string | null>(null);
@@ -73,15 +110,15 @@ export default function Home() {
   const [loadError, setLoadError] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  const section = sections[sectionIndex];
-  const totalQuestions = useMemo(
-    () => sections.reduce((total, item) => total + item.questions.length, 0),
-    []
-  );
-  const answeredQuestions = Object.values(answers).filter(
-    (answer) => answer.trim().length > 0
-  ).length;
+  const visibleSections = useMemo(() => sections.map((section) => ({
+    ...section,
+    questions: getVisibleQuestions(section, answers)
+  })), [answers]);
+  const visibleQuestions = visibleSections.flatMap((section) => section.questions);
+  const totalQuestions = visibleQuestions.length;
+  const answeredQuestions = visibleQuestions.filter((question) => (answers[question.id] || "").trim().length > 0).length;
   const progress = Math.round(((sectionIndex + 1) / sections.length) * 100);
+  const section = visibleSections[sectionIndex];
 
   useEffect(() => {
     setToken(new URLSearchParams(window.location.search).get("token") || "");
@@ -89,7 +126,6 @@ export default function Home() {
 
   useEffect(() => {
     let cancelled = false;
-
     async function loadSubmission() {
       if (token === null) return;
       if (!isSupabaseConfigured) {
@@ -102,81 +138,66 @@ export default function Home() {
         setLoadError("This questionnaire needs the private access link from Swan Brothers.");
         return;
       }
-
-      const { data, error } = await supabase.rpc("get_planner_submission", {
-        p_access_token: token
-      });
-
+      const { data, error } = await supabase.rpc("get_planner_submission", { p_access_token: token });
       if (cancelled) return;
-
       if (error || !data) {
         setLoadError("We couldn't open this private link. Please check that you are using the complete link Swan Brothers sent you.");
         setLoading(false);
         return;
       }
-
       const record = Array.isArray(data) ? data[0] : data;
       setAnswers((record?.answers || {}) as Answers);
-      setSectionIndex(
-        Math.min(Math.max(Number(record?.current_section || 0), 0), sections.length - 1)
-      );
+      setSectionIndex(Math.min(Math.max(Number(record?.current_section || 0), 0), sections.length - 1));
       setSubmitted(record?.status === "submitted");
       setLoading(false);
       setReadyToSave(record?.status !== "submitted");
       setSaveStatus(record?.status === "submitted" ? "Already submitted" : "All changes saved");
     }
-
     loadSubmission();
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [token]);
 
   useEffect(() => {
     if (!readyToSave || !token || submitted) return;
-
     const timer = window.setTimeout(async () => {
       setSaveStatus("Saving…");
+      const visibleAnswers = Object.fromEntries(visibleQuestions.map((question) => [question.id, answers[question.id] || ""]));
       const { error } = await supabase.rpc("save_planner_submission", {
         p_access_token: token,
-        p_answers: answers,
+        p_answers: visibleAnswers,
         p_current_section: sectionIndex
       });
       setSaveStatus(error ? "Couldn't save. Please keep this page open and try again." : "All changes saved");
     }, 900);
-
     return () => window.clearTimeout(timer);
-  }, [answers, sectionIndex, readyToSave, token, submitted]);
+  }, [answers, sectionIndex, readyToSave, token, submitted, visibleQuestions]);
 
   function updateAnswer(id: string, value: string) {
     setAnswers((previous) => ({ ...previous, [id]: value }));
   }
 
+  function toggleMultiAnswer(id: string, value: string) {
+    const selected = (answers[id] || "").split("|||").filter(Boolean);
+    const next = selected.includes(value) ? selected.filter((item) => item !== value) : [...selected, value];
+    updateAnswer(id, next.join("|||"));
+  }
+
   function handleContinue() {
-    if (sectionIndex < sections.length - 1) {
-      setSectionIndex((previous) => previous + 1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      setShowReview(true);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    if (sectionIndex < sections.length - 1) setSectionIndex((previous) => previous + 1);
+    else setShowReview(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function handleBack() {
-    if (showReview) {
-      setShowReview(false);
-    } else if (sectionIndex > 0) {
-      setSectionIndex((previous) => previous - 1);
-    }
+    if (showReview) setShowReview(false);
+    else if (sectionIndex > 0) setSectionIndex((previous) => previous - 1);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function handleSubmit() {
     setSaveStatus("Submitting…");
-    const { error } = await supabase.rpc("submit_planner_submission", {
-      p_access_token: token,
-      p_answers: answers
-    });
+    const visibleAnswers = Object.fromEntries(visibleQuestions.map((question) => [question.id, answers[question.id] || ""]));
+    const { error } = await supabase.rpc("submit_planner_submission", { p_access_token: token, p_answers: visibleAnswers });
     if (error) {
       setSaveStatus("We couldn't submit yet. Your saved answers are still here. Please try again.");
       return;
@@ -185,35 +206,47 @@ export default function Home() {
     setSaveStatus("Your questionnaire has been submitted. Thank you!");
   }
 
-  if (loading) {
-    return <main className="planner"><section className="form-card"><p className="save-status">Opening your secure questionnaire…</p></section></main>;
+  function renderQuestion(question: Question, index: number) {
+    const selected = (answers[question.id] || "").split("|||").filter(Boolean);
+    return (
+      <div className="question" key={question.id}>
+        <label htmlFor={question.id}><span className="question-number">{String(index + 1).padStart(2, "0")}</span>{question.label}</label>
+        {question.help && <p className="question-help">{question.help}</p>}
+        {question.type === "text" ? (
+          <textarea id={question.id} value={answers[question.id] || ""} onChange={(event) => updateAnswer(question.id, event.target.value)} placeholder={question.placeholder} rows={3} />
+        ) : (
+          <div className="choice-grid" role={question.type === "multi" ? "group" : "radiogroup"} aria-label={question.label}>
+            {question.options?.map((option) => {
+              const active = selected.includes(option);
+              return (
+                <button
+                  type="button"
+                  key={option}
+                  className={`choice-option${active ? " selected" : ""}`}
+                  aria-pressed={active}
+                  onClick={() => question.type === "multi" ? toggleMultiAnswer(question.id, option) : updateAnswer(question.id, option)}
+                >
+                  <span className="choice-indicator">{active ? "✓" : question.type === "multi" ? "+" : ""}</span>
+                  {option}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {question.type === "text" && <span className="optional-label">Optional · Your answer</span>}
+        {question.type === "multi" && <span className="optional-label">Select all that apply</span>}
+      </div>
+    );
   }
 
+  if (loading) return <main className="planner"><section className="form-card"><p className="save-status">Opening your secure questionnaire…</p></section></main>;
+
   if (loadError) {
-    return (
-      <main className="planner">
-        <header className="hero">
-          <div className="brand-mark">SB</div>
-          <p className="eyebrow">SWAN BROTHERS OUTDOORS</p>
-          <h1>Private Project Questionnaire</h1>
-        </header>
-        <section className="form-card"><p>{loadError}</p></section>
-      </main>
-    );
+    return <main className="planner"><header className="hero"><div className="brand-mark">SB</div><p className="eyebrow">SWAN BROTHERS OUTDOORS</p><h1>Private Project Questionnaire</h1></header><section className="form-card"><p className="review-note">{loadError}</p></section></main>;
   }
 
   if (submitted) {
-    return (
-      <main className="planner">
-        <header className="hero">
-          <div className="brand-mark">SB</div>
-          <p className="eyebrow">SWAN BROTHERS OUTDOORS</p>
-          <h1>Thank You.</h1>
-          <p className="hero-description">Your answers have been securely submitted. We appreciate you taking the time to help shape the next chapter of Swan Brothers Outdoors.</p>
-        </header>
-        <section className="form-card"><p className="save-status">{saveStatus}</p></section>
-      </main>
-    );
+    return <main className="planner"><header className="hero"><div className="brand-mark">SB</div><p className="eyebrow">SWAN BROTHERS OUTDOORS</p><h1>Thank You.</h1><p className="hero-description">Your answers have been securely submitted. We appreciate you taking the time to help shape the next chapter of Swan Brothers Outdoors.</p></header><section className="form-card"><p className="save-status">{saveStatus}</p></section></main>;
   }
 
   return (
@@ -221,58 +254,37 @@ export default function Home() {
       <header className="hero">
         <div className="brand-mark">SB</div>
         <p className="eyebrow">SWAN BROTHERS OUTDOORS</p>
-        <h1>Let&apos;s Build Something Great.</h1>
-        <p className="hero-description">A little about your business, your vision, and where you want to go. Your answers will help us plan a website that feels like Swan Brothers.</p>
+        <h1>Let's Build Something Great.</h1>
+        <p className="hero-description">A guided conversation about your business, your vision, and where you want to go. Your answers help us plan a website that feels like Swan Brothers.</p>
         <div className="hero-line" />
       </header>
-
       <section className="form-card">
-        <div className="progress-header">
-          <span>{showReview ? "Final Review" : `SECTION ${sectionIndex + 1} OF ${sections.length}`}</span>
-          <span>{progress}% complete</span>
-        </div>
+        <div className="progress-header"><span>{showReview ? "Final Review" : `SECTION ${sectionIndex + 1} OF ${sections.length}`}</span><span>{progress}% complete</span></div>
         <div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div>
-
         {!showReview ? (
           <>
             <div className="section-heading"><h2>{section.title}</h2><p>{section.subtitle}</p></div>
-            <div className="questions">
-              {section.questions.map((question, index) => (
-                <div className="question" key={question.id}>
-                  <label htmlFor={question.id}><span className="question-number">{String(index + 1).padStart(2, "0")}</span>{question.label}</label>
-                  <textarea id={question.id} value={answers[question.id] || ""} onChange={(event) => updateAnswer(question.id, event.target.value)} placeholder={question.placeholder} rows={3} />
-                  <span className="optional-label">Your answer</span>
-                </div>
-              ))}
-            </div>
+            <div className="questions">{section.questions.map((question, index) => renderQuestion(question, index))}</div>
           </>
         ) : (
           <div className="review">
-            <div className="section-heading"><h2>Review Your Answers</h2><p>Take a look before sending your questionnaire.</p></div>
-            {sections.map((item, index) => (
+            <div className="section-heading"><h2>Review Your Answers</h2><p>Only the questions relevant to your selections are shown below. You can go back and make changes before submitting.</p></div>
+            {visibleSections.map((item, index) => (
               <div className="review-section" key={item.title}>
                 <div className="review-title"><h3>{item.title}</h3><button type="button" className="edit-button" onClick={() => { setSectionIndex(index); setShowReview(false); }}>Edit</button></div>
                 {item.questions.map((question) => (
-                  <div className="review-answer" key={question.id}><strong>{question.label}</strong><p>{answers[question.id] || "Not answered"}</p></div>
+                  <div className="review-answer" key={question.id}><strong>{question.label}</strong><p>{question.type === "multi" ? ((answers[question.id] || "").split("|||").filter(Boolean).join(", ") || "Not answered") : (answers[question.id] || "Not answered")}</p></div>
                 ))}
               </div>
             ))}
-            <p className="review-note">Your answers have been saved automatically. Submit when you're ready.</p>
+            <p className="review-note">Your answers are saved automatically. Submit when you're ready.</p>
           </div>
         )}
-
         <footer className="form-footer">
-          <div>
-            <div className="answer-count">{answeredQuestions} of {totalQuestions} questions answered</div>
-            <p className="save-status" aria-live="polite">{saveStatus}</p>
-          </div>
+          <div><div className="answer-count">{answeredQuestions} of {totalQuestions} relevant questions answered</div><p className="save-status" aria-live="polite">{saveStatus}</p></div>
           <div className="form-actions">
             {(sectionIndex > 0 || showReview) && <button type="button" className="back-button" onClick={handleBack}>Back</button>}
-            {!showReview ? (
-              <button type="button" className="continue-button" onClick={handleContinue}>{sectionIndex === sections.length - 1 ? "Review Answers" : "Continue"}<span aria-hidden="true"> →</span></button>
-            ) : (
-              <button type="button" className="continue-button" onClick={handleSubmit}>Submit Questionnaire<span aria-hidden="true"> →</span></button>
-            )}
+            {!showReview ? <button type="button" className="continue-button" onClick={handleContinue}>{sectionIndex === sections.length - 1 ? "Review Answers" : "Continue"}<span aria-hidden="true"> →</span></button> : <button type="button" className="continue-button" onClick={handleSubmit}>Submit Questionnaire<span aria-hidden="true"> →</span></button>}
           </div>
         </footer>
       </section>
