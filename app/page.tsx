@@ -118,7 +118,6 @@ export default function Home() {
   const visibleQuestions = visibleSections.flatMap((section) => section.questions);
   const totalQuestions = visibleQuestions.length;
   const answeredQuestions = visibleQuestions.filter((question) => (answers[question.id] || "").trim().length > 0).length;
-  const progress = Math.round(((sectionIndex + 1) / sections.length) * 100);
   const section = visibleSections[sectionIndex];
   const questionsPerPage = 4;
   const sectionPageCount = Math.max(1, Math.ceil(section.questions.length / questionsPerPage));
@@ -165,6 +164,10 @@ export default function Home() {
   }, [token]);
 
   useEffect(() => {
+    setQuestionPage((page) => Math.min(page, Math.max(0, sectionPageCount - 1)));
+  }, [sectionPageCount, sectionIndex]);
+
+  useEffect(() => {
     if (!readyToSave || !token || submitted) return;
     const timer = window.setTimeout(async () => {
       setSaveStatus("Saving…");
@@ -190,14 +193,16 @@ export default function Home() {
   }
 
   function handleContinue() {
-    if (sectionIndex < sections.length - 1) setSectionIndex((previous) => previous + 1);
+    if (questionPage < sectionPageCount - 1) setQuestionPage((page) => page + 1);
+    else if (sectionIndex < sections.length - 1) { setSectionIndex((previous) => previous + 1); setQuestionPage(0); }
     else setShowReview(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function handleBack() {
-    if (showReview) setShowReview(false);
-    else if (sectionIndex > 0) setSectionIndex((previous) => previous - 1);
+    if (showReview) { setShowReview(false); setQuestionPage(sectionPageCount - 1); }
+    else if (questionPage > 0) setQuestionPage((page) => page - 1);
+    else if (sectionIndex > 0) { setSectionIndex((previous) => previous - 1); setQuestionPage(0); }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
