@@ -117,7 +117,7 @@ export default function Home() {
     ...section,
     questions: getVisibleQuestions(section, answers)
   })), [answers]);
-  const visibleQuestions = visibleSections.flatMap((section) => section.questions);
+  const visibleQuestions = useMemo(() => visibleSections.flatMap((section) => section.questions), [visibleSections]);
   const totalQuestions = visibleQuestions.length;
   const answeredQuestions = visibleQuestions.filter((question) => (answers[question.id] || "").trim().length > 0).length;
   const section = visibleSections[sectionIndex];
