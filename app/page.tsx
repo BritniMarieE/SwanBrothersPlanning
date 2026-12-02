@@ -268,8 +268,9 @@ export default function Home() {
       <header className="hero">
         <div className="brand-mark">SB</div>
         <p className="eyebrow">SWAN BROTHERS OUTDOORS</p>
-        <h1>Let's Build Something Great.</h1>
-        <p className="hero-description">A guided conversation about your business, your vision, and where you want to go. Your answers help us plan a website that feels like Swan Brothers.</p>
+        <p className="hero-tagline">Realism Without Sacrifice</p>
+        <h1>Website Questionnaire</h1>
+        <p className="hero-description">We're rebuilding <strong>swanbrothersoutdoors.net</strong> — and before we touch a thing, we want it built around what <strong>you</strong> actually want. Answer what you can below. Short answers are fine, bullet points are fine, and you can skip anything you're not sure about yet.</p>
         <div className="hero-line" />
       </header>
       <section className="form-card">
