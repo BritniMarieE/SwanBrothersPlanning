@@ -4,28 +4,28 @@ import { useEffect, useState } from "react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 
 const answerSections = [
-  { title: "Your Business", keys: ["main_goal_choice", "main_goal", "sales_channels", "sales_channel_other", "ideal_customer", "success"] },
+  { title: "Your Business", keys: ["main_goal_choice", "contact_name", "contact_email", "contact_company", "main_goal", "sales_channels", "sales_channel_other", "ideal_customer", "success"] },
   { title: "Products & Shopping", keys: ["selling_online", "online_store_features", "wholesale_interest", "wholesale_process", "new_products", "new_products_details", "top_products", "inventory", "inventory_details"] },
-  { title: "Your Story & Content", keys: ["brand_story_interest", "brand_story", "brand_message", "photos", "photo_help", "product_details", "reviews_available", "reviews"] },
+  { title: "Your Story & Content", keys: ["brand_story_interest", "brand_story", "brand_message", "photos", "brand_assets", "photo_help", "product_details", "reviews_available", "reviews"] },
   { title: "Customer Experience", keys: ["fulfillment", "shipping", "shipping_rates", "returns_policy", "returns", "contact", "support", "support_expectation"] },
-  { title: "Design & Next Steps", keys: ["design_style", "design", "logo_choice", "social", "social_other", "platform_known", "platform", "access", "timeline", "budget_timeline"] }
+  { title: "Design & Next Steps", keys: ["design_style", "design", "brand_color", "logo_choice", "social", "social_other", "platform_known", "platform", "access", "timeline", "budget_range", "budget_timeline"] }
 ];
 
 const answerLabels: Record<string, string> = {
-  main_goal_choice: "Primary website goal", main_goal: "Additional goals", sales_channels: "Current sales channels",
+  main_goal_choice: "Primary website goal", contact_name: "Contact name", contact_email: "Contact email", contact_company: "Role / company", main_goal: "Additional goals", sales_channels: "Current sales channels",
   sales_channel_other: "Other sales channels", ideal_customer: "Ideal customer", success: "Three-month success",
   selling_online: "Online store", online_store_features: "Shopping features", wholesale_interest: "Wholesale / dealer sales",
   wholesale_process: "Wholesale process", new_products: "Upcoming products", new_products_details: "Upcoming product details",
   top_products: "Priority products", inventory: "Inventory management", inventory_details: "Inventory details",
   brand_story_interest: "Company story section", brand_story: "Company story", brand_message: "Brand message",
-  photos: "Available photos and videos", photo_help: "Photography / video help", product_details: "Product details",
+  photos: "Available photos and videos", brand_assets: "Uploaded brand assets", photo_help: "Photography / video help", product_details: "Product details",
   reviews_available: "Customer testimonials", reviews: "Testimonial sources", fulfillment: "Order fulfillment",
   shipping: "Shipping process", shipping_rates: "Shipping rates and destinations", returns_policy: "Return policy status",
   returns: "Return / exchange policy", contact: "Customer contact information", support: "Customer support owner",
-  support_expectation: "Support expectations", design_style: "Visual direction", design: "Design preferences",
+  support_expectation: "Support expectations", design_style: "Visual direction", design: "Design preferences", brand_color: "Preferred brand color",
   logo_choice: "Logo and branding", social: "Social and marketing integrations", social_other: "Other integrations",
   platform_known: "Current website platform", platform: "Platform details", access: "Post-launch support",
-  timeline: "Target launch timing", budget_timeline: "Budget, deadline, and other notes"
+  timeline: "Target launch timing", budget_range: "Project budget range", budget_timeline: "Budget, deadline, and other notes"
 };
 
 type Submission = {
@@ -46,6 +46,7 @@ export default function AdminPage() {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [newLink, setNewLink] = useState("");
   const [busy, setBusy] = useState(false);
+  const [uploadLinks, setUploadLinks] = useState<Record<string, string>>({});
 
   async function loadDashboard() {
     const { data: permission, error: permissionError } = await supabase.rpc("is_planner_admin");
@@ -123,6 +124,15 @@ export default function AdminPage() {
     setMessage("Private questionnaire link copied.");
   }
 
+  async function loadUploadLinks(submission: Submission) {
+    const paths = (submission.answers?.brand_assets || "").split("|||").filter(Boolean);
+    for (const path of paths) {
+      if (uploadLinks[path]) continue;
+      const { data, error } = await supabase.storage.from("planner-uploads").createSignedUrl(path, 60 * 60);
+      if (!error && data?.signedUrl) setUploadLinks((previous) => ({ ...previous, [path]: data.signedUrl }));
+    }
+  }
+
   async function handleSignOut() {
     await supabase.auth.signOut();
     setIsAdmin(false);
@@ -187,7 +197,7 @@ export default function AdminPage() {
             {submissions.length === 0 ? (
               <p className="review-note">No questionnaires have been created yet.</p>
             ) : submissions.map((submission) => (
-              <details className="review-answer" key={submission.id}>
+              <details className="review-answer" key={submission.id} onToggle={(event) => { if (event.currentTarget.open) void loadUploadLinks(submission); }}>
                 <summary><strong>{submission.status === "submitted" ? "Submitted" : "In progress"}</strong> · {submission.id.slice(0, 8)}</summary>
                 {answerSections.map((group) => {
                   const entries = group.keys.filter((key) => submission.answers?.[key]);
@@ -196,7 +206,9 @@ export default function AdminPage() {
                     <div className="review-section" key={group.title}>
                       <h3>{group.title}</h3>
                       {entries.map((key) => (
-                        <p key={key}><strong>{answerLabels[key] || key}:</strong> {(submission.answers[key] || "").split("|||").filter(Boolean).join(", ")}</p>
+                        <div key={key} className="admin-answer"><p><strong>{answerLabels[key] || key}:</strong> {key === "brand_assets" ? "Files attached" : (submission.answers[key] || "").split("|||").filter(Boolean).join(", ")}</p>
+                          {key === "brand_assets" && (submission.answers[key] || "").split("|||").filter(Boolean).map((path) => <p key={path}><a href={uploadLinks[path] || "#"} target="_blank" rel="noreferrer" onClick={(event) => { if (!uploadLinks[path]) event.preventDefault(); }}>{path.replace(/^[^-]+-/, "")}{uploadLinks[path] ? " · Open file" : " · Preparing secure link…"}</a></p>)}
+                        </div>
                       ))}
                     </div>
                   );
