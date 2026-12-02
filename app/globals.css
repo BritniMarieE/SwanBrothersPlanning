@@ -49,3 +49,42 @@ button:disabled{cursor:wait;opacity:.65}
 .choice-option[aria-pressed="true"] .choice-indicator{border-color:var(--gold);background:var(--gold);color:#17170f}
 .question-help{margin:-4px 0 10px 23px;color:var(--muted);font-size:13px}
 @media(max-width:600px){.choice-grid{grid-template-columns:1fr}.choice-option{min-height:50px}}
+
+
+/* Premium Swan Brothers questionnaire refinements */
+body{background:radial-gradient(ellipse at 50% -18%,rgba(217,164,65,.16),transparent 46%),radial-gradient(ellipse at 0% 45%,rgba(70,83,55,.12),transparent 38%),#10120f}
+.planner{width:min(100% - 40px,940px);padding-top:46px}
+.hero{padding-bottom:32px}
+.brand-logo{display:flex;align-items:center;justify-content:center;width:132px;height:104px;margin:0 auto 14px;padding:8px;border:1px solid rgba(240,196,107,.34);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.015));box-shadow:0 12px 34px rgba(0,0,0,.22)}
+.brand-logo img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.hero-tagline{margin:0 0 14px;color:var(--gold-light);font:italic 20px Georgia,'Times New Roman',serif;letter-spacing:.5px}
+.hero-welcome{max-width:620px;margin:12px auto 0;color:#d0c9b8;font-size:14px}
+.hero-description{max-width:680px;line-height:1.75}
+.form-card{border-color:rgba(217,164,65,.22);background:linear-gradient(145deg,rgba(34,39,30,.99),rgba(20,24,19,.99));box-shadow:0 28px 80px rgba(0,0,0,.34),0 1px 0 rgba(255,255,255,.035) inset}
+.progress-track{height:5px;background:#343a30}
+.journey-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:22px 34px 2px}
+.journey-step{display:flex;align-items:center;gap:8px;min-width:0;color:#858b7e;font-size:11px;font-weight:700;letter-spacing:.35px}
+.journey-step>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.journey-dot{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border:1px solid #59604f;border-radius:50%;color:#a7aa9d;font-size:11px}
+.journey-step.active{color:var(--gold-light)}
+.journey-step.active .journey-dot{border-color:var(--gold);background:rgba(217,164,65,.16);color:var(--gold-light);box-shadow:0 0 0 3px rgba(217,164,65,.08)}
+.journey-step.complete{color:#c8c3b5}
+.journey-step.complete .journey-dot{border-color:var(--gold);background:var(--gold);color:#17170f}
+.section-heading{padding-top:30px}
+.question{padding:2px 0}
+.choice-option{min-height:58px;padding:13px 16px}
+.choice-option.selected{background:linear-gradient(100deg,rgba(217,164,65,.18),rgba(217,164,65,.08))}
+.save-reassurance{margin:5px 0 0;color:#aeb49f;font-size:11px}
+.save-status{font-variant-numeric:tabular-nums}
+.continue-button{box-shadow:0 5px 16px rgba(217,164,65,.14)}
+.review-note{line-height:1.65}
+@media(max-width:600px){
+  .planner{width:min(100% - 24px,940px);padding-top:25px}
+  .brand-logo{width:112px;height:88px;margin-bottom:12px}
+  .hero-tagline{font-size:18px}
+  .hero-welcome{font-size:13px}
+  .journey-steps{gap:3px;padding:17px 18px 0}
+  .journey-step{flex-direction:column;gap:5px;font-size:9px;letter-spacing:0;text-align:center}
+  .journey-step>span:last-child{max-width:100%}
+  .journey-dot{flex-basis:24px;width:24px;height:24px}
+}
