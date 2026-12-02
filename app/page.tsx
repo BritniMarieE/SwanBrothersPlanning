@@ -290,7 +290,7 @@ export default function Home() {
         <footer className="form-footer">
           <div><div className="answer-count">{answeredQuestions} of {totalQuestions} relevant questions answered</div><p className="save-status" aria-live="polite">{saveStatus}</p></div>
           <div className="form-actions">
-            {(sectionIndex > 0 || showReview) && <button type="button" className="back-button" onClick={handleBack}>Back</button>}
+            {(sectionIndex > 0 || questionPage > 0 || showReview) && <button type="button" className="back-button" onClick={handleBack}>Back</button>}
             {!showReview ? <button type="button" className="continue-button" onClick={handleContinue}>{sectionIndex === sections.length - 1 && questionPage === sectionPageCount - 1 ? "Review Answers" : "Continue"}<span aria-hidden="true"> →</span></button> : <button type="button" className="continue-button" onClick={handleSubmit}>Submit Questionnaire<span aria-hidden="true"> →</span></button>}
           </div>
         </footer>
