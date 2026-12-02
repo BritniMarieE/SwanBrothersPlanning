@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 
 const sections = [
   {
@@ -92,6 +92,11 @@ export default function Home() {
 
     async function loadSubmission() {
       if (token === null) return;
+      if (!isSupabaseConfigured) {
+        setLoadError("The questionnaire is not connected to its database yet. The site administrator needs to finish the secure setup.");
+        setLoading(false);
+        return;
+      }
       if (!token) {
         setLoading(false);
         setLoadError("This questionnaire needs the private access link from Swan Brothers.");
