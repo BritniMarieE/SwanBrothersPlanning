@@ -283,7 +283,7 @@ export default function Home() {
             <div className="section-heading"><h2>Review Your Answers</h2><p>Only the questions relevant to your selections are shown below. You can go back and make changes before submitting.</p></div>
             {visibleSections.map((item, index) => (
               <div className="review-section" key={item.title}>
-                <div className="review-title"><h3>{item.title}</h3><button type="button" className="edit-button" onClick={() => { setSectionIndex(index); setShowReview(false); }}>Edit</button></div>
+                <div className="review-title"><h3>{item.title}</h3><button type="button" className="edit-button" onClick={() => { setSectionIndex(index); setQuestionPage(0); setShowReview(false); }}>Edit</button></div>
                 {item.questions.map((question) => (
                   <div className="review-answer" key={question.id}><strong>{question.label}</strong><p>{question.type === "multi" ? ((answers[question.id] || "").split("|||").filter(Boolean).join(", ") || "Not answered") : (answers[question.id] || "Not answered")}</p></div>
                 ))}
