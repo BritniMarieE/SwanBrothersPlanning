@@ -35,7 +35,7 @@ export default function AdminPage() {
     setIsAdmin(true);
     const { data, error } = await supabase.rpc("admin_list_planner_submissions");
     if (error) {
-      setMessage("Your admin access is working, but the submission list could not be loaded. Check that the admin setup SQL has been run.");
+      setMessage("Your admin access is working, but the submission list could not be loaded. " + error.message);
     } else {
       setSubmissions((data || []) as Submission[]);
       setMessage("");
@@ -78,7 +78,7 @@ export default function AdminPage() {
     setMessage("");
     const { data, error } = await supabase.rpc("admin_create_planner_submission");
     if (error || !data?.access_token) {
-      setMessage("We couldn't create a private link. Confirm the admin setup SQL has been run.");
+      setMessage("Link creation failed: " + (error?.message || "Supabase did not return an access token."));
     } else {
       const link = `${window.location.origin}/?token=${encodeURIComponent(data.access_token)}`;
       setNewLink(link);
