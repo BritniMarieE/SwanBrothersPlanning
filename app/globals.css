@@ -31,3 +31,10 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}::selection{back
 .privacy-note{margin:22px 0 0;color:#747b6e;font-size:10px;letter-spacing:2px;text-align:center}
 @media(max-width:600px){.planner{width:min(100% - 24px,900px);padding-top:28px}.hero{padding:8px 4px 27px}.hero-description{font-size:14px}.progress-header{padding:20px 19px 12px;font-size:10px}.progress-track{margin:0 19px}.section-heading{padding:27px 20px 12px}.questions{gap:22px;padding:10px 20px 27px}.question label{font-size:15px}.form-footer{align-items:flex-start;flex-direction:column;padding:17px 20px}.form-actions{width:100%;justify-content:flex-end}.back-button,.continue-button{min-height:46px}.review-section{margin:12px 20px 18px;padding:15px}.review-note{margin:18px 20px 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+.question input,.review-section input{display:block;width:100%;min-height:48px;padding:12px 14px;border:1px solid #41483a;border-radius:9px;outline:none;background:rgba(12,15,12,.58);color:var(--text)}
+.question input:focus,.review-section input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,164,65,.12)}
+.save-status{margin:5px 0 0;color:var(--muted);font-size:12px}
+button:disabled{cursor:wait;opacity:.65}
+.review-answer summary{cursor:pointer;color:var(--text);padding:5px 0}
+.review-answer details p{color:var(--muted)}
