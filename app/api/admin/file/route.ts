@@ -8,5 +8,8 @@ export async function GET(request: NextRequest) {
   if (!pathname || !pathname.startsWith("planner/")) return new NextResponse("Not found", { status: 404 });
   const blob = await get(pathname, { access: "private" });
   if (!blob || blob.statusCode !== 200) return new NextResponse("Not found", { status: 404 });
-  return new NextResponse(blob.stream, { headers: { "Content-Type": blob.blob.contentType, "Content-Disposition": "inline", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
+  const contentType = blob.blob.contentType;
+  // SVGs can contain scripts, so they are always downloaded rather than displayed inline.
+  const disposition = contentType === "image/svg+xml" ? "attachment" : "inline";
+  return new NextResponse(blob.stream, { headers: { "Content-Type": contentType, "Content-Disposition": disposition, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
 }
