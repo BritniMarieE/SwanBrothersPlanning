@@ -197,3 +197,42 @@ button,input,textarea,select{font-family:var(--font-body)}
 .journey-step.active .journey-page-dot.current{background:var(--gold)}
 @media(max-width:600px){.journey-label{align-items:center}.journey-pages{justify-content:center}}
 @media(min-width:601px){.journey-step{align-items:flex-start}.journey-label>span:first-child{line-height:25px}}
+
+
+/* Floating questionnaire tracker */
+.floating-tracker{
+  position:fixed;
+  z-index:1000;
+  right:0;
+  bottom:0;
+  left:0;
+  padding:10px max(20px,calc((100vw - 900px)/2)) calc(12px + env(safe-area-inset-bottom));
+  border-top:2px solid var(--gold);
+  background:#10120f;
+  box-shadow:0 -10px 30px rgba(0,0,0,.48);
+}
+.floating-tracker .progress-header{padding:0 0 8px;align-items:center}
+.floating-tracker .progress-track{margin:0;height:5px}
+.floating-tracker .journey-steps{padding:12px 0 0;gap:10px}
+.planner{padding-bottom:190px}
+.form-card{scroll-margin-bottom:190px}
+.question textarea,.question input{scroll-margin-bottom:190px}
+html{scroll-padding-bottom:190px}
+@media(max-width:600px){
+  .floating-tracker{
+    padding:8px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  .floating-tracker .progress-header{padding:0 0 7px;font-size:11px;gap:4px 8px}
+  .floating-tracker .progress-track{height:4px}
+  .floating-tracker .journey-steps{gap:2px;padding:10px 0 0}
+  .floating-tracker .journey-step{min-width:0;gap:4px;font-size:10px;letter-spacing:0}
+  .floating-tracker .journey-dot{flex:0 0 23px;width:23px;height:23px;font-size:11px}
+  .floating-tracker .journey-label{gap:4px;max-width:100%}
+  .floating-tracker .journey-label>span:first-child{max-width:100%;font-size:9px;line-height:1.1}
+  .floating-tracker .journey-pages{gap:3px}
+  .floating-tracker .journey-page-dot{width:6px;height:6px}
+  .planner{padding-bottom:185px}
+  .form-card{scroll-margin-bottom:185px}
+  .question textarea,.question input{scroll-margin-bottom:185px}
+  html{scroll-padding-bottom:185px}
+}
