@@ -104,3 +104,24 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(217,164,65,.16),transpa
 .color-control input[type=color]{width:56px;height:42px;padding:3px;border:1px solid #59604f;border-radius:7px;background:transparent;cursor:pointer}
 .color-control span{color:var(--text);font-size:13px;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.validation-message{margin:16px 20px 0}.journey-step{align-items:center}}
+
+
+/* Swan Brothers elk-and-mountain header artwork */
+.hero{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:34px 24px 40px;
+  border:1px solid rgba(217,164,65,.24);
+  border-radius:16px;
+  background:
+    linear-gradient(180deg,rgba(12,14,13,.20) 0%,rgba(12,14,13,.58) 52%,rgba(12,14,13,.94) 100%),
+    url("/swan-header.webp") center 43% / cover no-repeat;
+  box-shadow:0 22px 60px rgba(0,0,0,.28);
+}
+.hero .brand-logo{background:rgba(12,14,13,.68);backdrop-filter:blur(5px)}
+.hero .eyebrow,.hero .hero-tagline{ text-shadow:0 2px 12px rgba(0,0,0,.8) }
+.hero h1,.hero .hero-welcome,.hero .hero-description{ text-shadow:0 2px 12px rgba(0,0,0,.9) }
+@media(max-width:600px){
+  .hero{padding:26px 16px 30px;background-position:58% center}
+}
