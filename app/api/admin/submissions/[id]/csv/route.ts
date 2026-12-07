@@ -8,7 +8,7 @@ export async function GET(request:NextRequest,{params}:{params:Promise<{id:strin
   const {id}=await params;
   const result=await pool.query("select id,answers,status,created_at,updated_at from planner_submissions where id=$1",[id]);
   if(!result.rows[0]) return new NextResponse("Not found",{status:404});
-  const s=result.rows[0]; const date=s.updated_at||s.created_at;
+  const s=result.rows[0]; const date=s.status==="submitted"?(s.updated_at||s.created_at):null;
   const rows=[["Question","Answer","Section","Submitted date"]];
   for(const section of answerSections) for(const key of section.keys) {
     const answer=String(s.answers?.[key]||"").trim(); if(!answer) continue;
