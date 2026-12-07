@@ -23,6 +23,7 @@ export default function AdminPage() {
   const [submissions,setSubmissions] = useState<Submission[]>([]);
   const [newLink,setNewLink] = useState("");
   const [busy,setBusy] = useState(false);
+  const [showEmpty,setShowEmpty] = useState(false);
 
   async function refreshSubmissions() {
     const response = await fetch("/api/admin/submissions");
@@ -55,6 +56,11 @@ export default function AdminPage() {
   }
   async function copyLink(){if(!newLink)return;await navigator.clipboard.writeText(newLink);setMessage("Private questionnaire link copied.");}
   async function handleSignOut(){await fetch("/api/admin/session",{method:"DELETE"});setIsAdmin(false);setSubmissions([]);setNewLink("");}
+  const answerCount=(submission: Submission)=>answerSections.reduce((total,group)=>total+group.keys.filter(key=>String(submission.answers?.[key]||"").trim()).length,0);
+  const isEmptyDraft=(submission: Submission)=>submission.status!=="submitted"&&answerCount(submission)===0;
+  const sortedSubmissions=[...submissions].sort((a,b)=>(a.status===b.status?0:a.status==="submitted"?-1:1)||(new Date(b.updated_at||b.created_at||0).getTime()-new Date(a.updated_at||a.created_at||0).getTime()));
+  const emptyCount=sortedSubmissions.filter(isEmptyDraft).length;
+  const shownSubmissions=showEmpty?sortedSubmissions:sortedSubmissions.filter(submission=>!isEmptyDraft(submission));
   if(checking)return <main className="planner"><section className="form-card"><p className="save-status">Opening the private dashboard…</p></section></main>;
 
   return <main className="planner">
@@ -73,12 +79,15 @@ export default function AdminPage() {
       {newLink&&<div className="review-section"><h3>New private link</h3><p className="review-note">Send this link only to the person completing the questionnaire. It grants access to that questionnaire.</p><input aria-label="New private questionnaire link" readOnly value={newLink}/><div className="form-actions"><button className="continue-button" type="button" onClick={copyLink}>Copy Link</button></div></div>}
       {message&&<p className="save-status" role="status">{message}</p>}
       <div className="review-section"><div className="review-title"><h3>All submissions</h3><button className="edit-button" type="button" onClick={refreshSubmissions}>Refresh</button></div>
-        {submissions.length===0?<p className="review-note">No questionnaires have been created yet.</p>:submissions.map(submission=><details className="review-answer" key={submission.id}>
-          <summary><strong>{submission.status==="submitted"?"Submitted":"In progress"}</strong> · {submission.id.slice(0,8)} · {submission.created_at?new Date(submission.created_at).toLocaleString():""}</summary>
-          {answerSections.map(group=>{const entries=group.keys.filter(key=>submission.answers?.[key]);if(!entries.length)return null;return <div className="review-section" key={group.title}><h3>{group.title}</h3>{entries.map(key=><div key={key} className="admin-answer"><p><strong>{answerLabels[key]||key}:</strong> {key==="brand_assets"?"Files attached":(submission.answers[key]||"").split("|||").filter(Boolean).join(", ")}</p>
+        <p className="review-note">Click a row to open it and read the answers. Submitted questionnaires are listed first and open automatically.</p>
+        {shownSubmissions.length===0?<p className="review-note">No answers have been saved yet.</p>:shownSubmissions.map(submission=><details className="review-answer" key={submission.id} open={submission.status==="submitted"}>
+          <summary><strong>{submission.status==="submitted"?"Submitted":"In progress"}</strong> · {answerCount(submission)} answers · {submission.id.slice(0,8)} · Updated {(submission.updated_at||submission.created_at)?new Date((submission.updated_at||submission.created_at) as string).toLocaleString():""}</summary>
+          {answerCount(submission)===0&&<p className="review-note">No answers saved in this session yet.</p>}
+          {answerSections.map(group=>{const entries=group.keys.filter(key=>String(submission.answers?.[key]||"").trim());if(!entries.length)return null;return <div className="review-section" key={group.title}><h3>{group.title}</h3>{entries.map(key=><div key={key} className="admin-answer"><p><strong>{answerLabels[key]||key}:</strong> {key==="brand_assets"?"Files attached":(submission.answers[key]||"").split("|||").filter(Boolean).join(", ")}</p>
             {key==="brand_assets"&&(submission.answers[key]||"").split("|||").filter(Boolean).map(path=><p key={path}><a href={"/api/admin/file?path="+encodeURIComponent(path)} target="_blank" rel="noreferrer">{path.split("/").pop()?.replace(/^[^-]+-/,"")||"Open file"} · Open file</a></p>)}
           </div>)}</div>})}
         </details>)}
+        {emptyCount>0&&<div className="form-actions"><button className="back-button" type="button" onClick={()=>setShowEmpty(value=>!value)}>{showEmpty?"Hide empty sessions":`Show ${emptyCount} empty session${emptyCount===1?"":"s"} (opened but nothing answered)`}</button></div>}
       </div>
     </section>}
     <p className="privacy-note">SWAN BROTHERS OUTDOORS · PRIVATE ADMIN</p>
