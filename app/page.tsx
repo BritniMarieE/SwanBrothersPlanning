@@ -130,7 +130,11 @@ export default function Home() {
     async function prepareQuestionnaire() {
       const urlToken = new URLSearchParams(window.location.search).get("token");
       const existingToken = urlToken || window.sessionStorage.getItem("swan-planner-session-token");
-      const response = await fetch("/api/questionnaire" + (existingToken ? "?token=" + encodeURIComponent(existingToken) : ""));
+      let response = await fetch("/api/questionnaire" + (existingToken ? "?token=" + encodeURIComponent(existingToken) : ""));
+      // Tokens created by the former database cannot be used in Neon. If this
+      // was an old browser-session token (not an explicit invitation), start a
+      // fresh Neon draft automatically.
+      if (!response.ok && !urlToken) response = await fetch("/api/questionnaire");
       const payload = await response.json();
       if (cancelled) return;
       if (!response.ok || !payload.token || !payload.submission) {
