@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+
 
 type Answers = Record<string, string>;
 type Condition = { id: string; includes: string[] };
@@ -128,42 +128,20 @@ export default function Home() {
   useEffect(() => {
     let cancelled = false;
     async function prepareQuestionnaire() {
-      if (!isSupabaseConfigured) {
-        setLoadError("The questionnaire is not connected to its database yet. The site administrator needs to finish the secure setup.");
+      const urlToken = new URLSearchParams(window.location.search).get("token");
+      const existingToken = urlToken || window.sessionStorage.getItem("swan-planner-session-token");
+      const response = await fetch("/api/questionnaire" + (existingToken ? "?token=" + encodeURIComponent(existingToken) : ""));
+      const payload = await response.json();
+      if (cancelled) return;
+      if (!response.ok || !payload.token || !payload.submission) {
+        setLoadError(payload.error || "We couldn't start the questionnaire. Please refresh the page or contact Swan Brothers.");
         setLoading(false);
         return;
       }
-
-      // Existing private invitation links remain supported. Visitors who open
-      // the main site receive a private draft automatically, with its token
-      // kept only in this browser tab rather than in the URL.
-      const urlToken = new URLSearchParams(window.location.search).get("token");
-      let accessToken = urlToken || window.sessionStorage.getItem("swan-planner-session-token");
-
-      if (!accessToken) {
-        const { data, error } = await supabase.rpc("create_planner_submission");
-        if (cancelled) return;
-        const created = Array.isArray(data) ? data[0] : data;
-        accessToken = created?.access_token || "";
-        if (error || !accessToken) {
-          setLoadError("We couldn't start the questionnaire. Please refresh the page or contact Swan Brothers.");
-          setLoading(false);
-          return;
-        }
-      }
-
-      if (cancelled) return;
+      const accessToken = payload.token as string;
+      const record = payload.submission;
       window.sessionStorage.setItem("swan-planner-session-token", accessToken);
       setToken(accessToken);
-
-      const { data, error } = await supabase.rpc("get_planner_submission", { p_access_token: accessToken });
-      if (cancelled) return;
-      if (error || !data) {
-        setLoadError("We couldn't open the questionnaire. Please refresh the page or contact Swan Brothers.");
-        setLoading(false);
-        return;
-      }
-      const record = Array.isArray(data) ? data[0] : data;
       setAnswers((record?.answers || {}) as Answers);
       setSectionIndex(Math.min(Math.max(Number(record?.current_section || 0), 0), sections.length - 1));
       setSubmitted(record?.status === "submitted");
@@ -185,12 +163,8 @@ export default function Home() {
     const timer = window.setTimeout(async () => {
       setSaveStatus("Saving…");
       const visibleAnswers = Object.fromEntries(visibleQuestions.map((question) => [question.id, answers[question.id] || ""]));
-      const { error } = await supabase.rpc("save_planner_submission", {
-        p_access_token: token,
-        p_answers: visibleAnswers,
-        p_current_section: sectionIndex
-      });
-      setSaveStatus(error ? "Couldn't save. Please keep this page open and try again." : "All changes saved");
+      const response = await fetch("/api/questionnaire", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, answers: visibleAnswers, current_section: sectionIndex }) });
+      setSaveStatus(response.ok ? "All changes saved" : "Couldn't save. Please keep this page open and try again.");
     }, 900);
     return () => window.clearTimeout(timer);
   }, [answers, sectionIndex, readyToSave, token, submitted, visibleQuestions]);
@@ -246,12 +220,16 @@ export default function Home() {
       }
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
       const path = crypto.randomUUID() + "-" + safeName;
-      const { error } = await supabase.storage.from("planner-uploads").upload(path, file, { upsert: false });
-      if (error) {
-        setUploadMessage("Upload failed: " + error.message + ". Please try again.");
+      const form = new FormData();
+      form.append("token", token || "");
+      form.append("file", file);
+      const response = await fetch("/api/upload", { method: "POST", body: form });
+      const result = await response.json();
+      if (!response.ok || !result.pathname) {
+        setUploadMessage("Upload failed: " + (result.error || "Please try again."));
         return;
       }
-      uploaded.push(path);
+      uploaded.push(result.pathname);
       updateAnswer(questionId, uploaded.join("|||"));
     }
     setUploadMessage("Your files have been uploaded.");
@@ -266,8 +244,8 @@ export default function Home() {
     }
     setSaveStatus("Submitting…");
     const visibleAnswers = Object.fromEntries(visibleQuestions.map((question) => [question.id, answers[question.id] || ""]));
-    const { error } = await supabase.rpc("submit_planner_submission", { p_access_token: token, p_answers: visibleAnswers });
-    if (error) {
+    const response = await fetch("/api/questionnaire", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, answers: visibleAnswers, current_section: sectionIndex }) });
+    if (!response.ok) {
       setSaveStatus("We couldn't submit yet. Your saved answers are still here. Please try again.");
       return;
     }
