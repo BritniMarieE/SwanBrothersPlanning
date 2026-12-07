@@ -16,6 +16,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!result.rows[0]) return new NextResponse("Not found", { status: 404 });
 
   const submission = result.rows[0];
+  // Use the same complete, section-ordered answer traversal as the PDF export.
   const entries = answeredEntries(submission.answers || {});
   const submittedDate = submission.status === "submitted"
     ? (submission.updated_at || submission.created_at)
