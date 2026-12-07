@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 import { verifyAdminRequest } from "@/lib/admin-auth";
-import { answeredEntries, csvCell, csvFile, displayAnswer } from "@/lib/submission-content";
+import { answeredEntries, csvFile, displayAnswer } from "@/lib/submission-content";
 
 export const runtime = "nodejs";
 
