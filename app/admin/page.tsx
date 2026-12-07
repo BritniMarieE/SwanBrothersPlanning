@@ -82,11 +82,13 @@ export default function AdminPage() {
         <div className="form-actions" style={{margin:"14px 0"}}><a className="continue-button" href="/api/admin/submissions/csv" style={{display:"inline-flex",alignItems:"center",textDecoration:"none"}}>Download all as CSV</a></div>
         <p className="review-note">Click a row to open it and read the answers. Submitted questionnaires are listed first and open automatically.</p>
         {shownSubmissions.length===0?<p className="review-note">No answers have been saved yet.</p>:shownSubmissions.map(submission=><details className="review-answer" key={submission.id} open={submission.status==="submitted"}>
-          <summary><strong>{submission.status==="submitted"?"Submitted":"In progress"}</strong> · {answerCount(submission)} answers · {submission.id.slice(0,8)} · Updated {(submission.updated_at||submission.created_at)?new Date((submission.updated_at||submission.created_at) as string).toLocaleString():""}</summary>
-          <div className="form-actions" style={{margin:"12px 0 16px",flexWrap:"wrap"}}>
-            <a className="continue-button" href={"/api/admin/submissions/"+submission.id+"/print"} target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",textDecoration:"none"}}>Download PDF</a>
-            <a className="back-button" href={"/api/admin/submissions/"+submission.id+"/csv"} style={{display:"inline-flex",alignItems:"center",textDecoration:"none"}}>Download CSV</a>
-          </div>
+          <summary style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",flexWrap:"wrap"}}>
+            <span><strong>{submission.status==="submitted"?"Submitted":"In progress"}</strong> · {answerCount(submission)} answers · {submission.id.slice(0,8)} · Updated {(submission.updated_at||submission.created_at)?new Date((submission.updated_at||submission.created_at) as string).toLocaleString():""}</span>
+            <span onClick={event=>event.stopPropagation()}><div className="form-actions" style={{margin:0,flexWrap:"wrap",gap:"8px"}}>
+              <a className="continue-button" href={"/api/admin/submissions/"+submission.id+"/print"} target="_blank" rel="noreferrer" onClick={event=>event.stopPropagation()} style={{display:"inline-flex",alignItems:"center",textDecoration:"none"}}>Download whole submission (PDF)</a>
+              <a className="back-button" href={"/api/admin/submissions/"+submission.id+"/csv"} onClick={event=>event.stopPropagation()} style={{display:"inline-flex",alignItems:"center",textDecoration:"none"}}>Download whole submission (CSV)</a>
+            </div></span>
+          </summary>
           {answerCount(submission)===0&&<p className="review-note">No answers saved in this session yet.</p>}
           {answerSections.map(group=>{const entries=group.keys.filter(key=>String(submission.answers?.[key]||"").trim());if(!entries.length)return null;return <div className="review-section" key={group.title}><h3>{group.title}</h3>{entries.map(key=><div key={key} className="admin-answer"><p><strong>{answerLabels[key]||key}:</strong> {key==="brand_assets"?"Files attached":(submission.answers[key]||"").split("|||").filter(Boolean).join(", ")}</p>
             {key==="brand_assets"&&(submission.answers[key]||"").split("|||").filter(Boolean).map(path=><p key={path}><a href={"/api/admin/file?path="+encodeURIComponent(path)} target="_blank" rel="noreferrer">{path.split("/").pop()?.replace(/^[^-]+-/,"")||"Open file"} · Open file</a></p>)}
