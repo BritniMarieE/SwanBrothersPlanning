@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
           headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
           body: JSON.stringify({
             from: process.env.RESEND_FROM_EMAIL || "Swan Brothers Planner <no-reply@swanbrothersplanning.vercel.app>",
-            to: ["britniluer@gmail.com"],
+            to: ["britnieluere@gmail.com"],
             subject: "New Swan Brothers questionnaire submitted",
             text: textBody
           })
