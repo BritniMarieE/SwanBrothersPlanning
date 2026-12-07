@@ -16,10 +16,14 @@ export const answerLabels: Record<string,string> = {
 
 export type PlannerSubmission = { id:string; answers:Record<string,string>; current_section:number; status:"draft"|"submitted"; created_at?:string; updated_at?:string };
 
-export function answeredEntries(answers:Record<string,string>) {
-  return answerSections.flatMap(section => section.keys.filter(key => String(answers?.[key] || "").trim()).map(key => ({
-    section: section.title, key, question: answerLabels[key] || key, answer: String(answers[key] || "")
-  })));
+export function answeredEntries(answers:Record<string,unknown> = {}) {
+  // Traverse every canonical section independently of the admin page's expanded state.
+  return answerSections.flatMap(section => section.keys.flatMap(key => {
+    const raw = answers?.[key];
+    const value = Array.isArray(raw) ? raw.map(item => String(item ?? "")).filter(Boolean).join("|||") : String(raw ?? "");
+    if (!value.trim()) return [];
+    return [{ section: section.title, key, question: answerLabels[key] || key, answer: value }];
+  }));
 }
 export function displayAnswer(value:string) { return value.split("|||").filter(Boolean).join("; "); }
 export function csvCell(value:unknown) { return '"' + String(value ?? "").replace(/"/g,'""') + '"'; }
