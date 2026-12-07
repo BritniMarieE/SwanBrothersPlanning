@@ -29,7 +29,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const date = submission.updated_at || submission.created_at;
   const groupedSections = answerSections.map(section => {
     const group = entries.filter(entry => entry.section === section.title);
-    if (!group.length) return "";
     const answers = group.map(entry => {
       if (entry.key === "brand_assets") {
         const files = entry.answer.split("|||").filter(Boolean).map((path: string) =>
@@ -41,7 +40,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       return '<article class="answer"><h3>' + esc(entry.question) + "</h3><p>" +
         esc(displayAnswer(entry.answer)).replace(/\n/g, "<br>") + "</p></article>";
     }).join("");
-    return '<section class="answer-section"><h2>' + esc(section.title) + "</h2>" + answers + "</section>";
+    return '<section class="answer-section"><h2>' + esc(section.title) + "</h2>" + (answers || '<p class="empty-section">No answers provided in this section.</p>') + "</section>";
   }).join("");
 
   const html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -50,12 +49,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     '.sheet{max-width:850px;margin:40px auto;padding:0 42px}h1{font-size:25px;margin:0 0 8px}' +
     '.meta{color:#444;border-bottom:2px solid #222;padding-bottom:18px;margin-bottom:24px}' +
     '.count{font-weight:700;margin:0 0 6px}.date{margin:0}' +
-    '.answer-section{margin:0 0 25px;break-inside:auto;page-break-inside:auto}' +
+    '.answer-section{margin:0 0 25px;break-inside:auto;page-break-inside:auto;display:block}' +
     'h2{font-size:18px;border-bottom:1px solid #bbb;padding-bottom:7px;margin:22px 0 14px;break-after:avoid;page-break-after:avoid}' +
     '.answer{margin:0 0 15px;break-inside:avoid;page-break-inside:avoid}' +
     'h3{font-size:14px;margin:0 0 4px;break-after:avoid;page-break-after:avoid}' +
     'p{margin:0;white-space:pre-wrap}a{color:#0645ad;overflow-wrap:anywhere}ul{margin:4px 0 0;padding-left:22px}' +
     '@media print{@page{margin:16mm}body{background:#fff!important;color:#000!important}.sheet{max-width:none;margin:0;padding:0}' +
+    '.answer-section{break-inside:auto!important;page-break-inside:auto!important}' +
     '.answer-section{break-inside:auto!important;page-break-inside:auto!important}' +
     '.answer{break-inside:avoid;page-break-inside:avoid}h2,h3{break-after:avoid;page-break-after:avoid}' +
     'a{color:#000;text-decoration:underline}button{display:none}}' +
@@ -63,7 +63,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     '<div class="meta"><p class="count">' + entries.length + " answers across " + answeredSectionCount + " sections</p>" +
     '<p class="date">' + (submission.status === "submitted" ? "Submitted" : "Last updated") + ": " +
     (date ? esc(new Date(date).toLocaleString()) : "Unavailable") + "</p></div>" +
-    groupedSections + '</main><script>window.addEventListener("load",()=>{window.print()})</script></body></html>';
+    groupedSections + '</main><script>window.addEventListener("load",async()=>{try{if(document.fonts?.ready)await document.fonts.ready;}catch{}requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>window.print(),150)));});</script></body></html>';
 
   return new NextResponse(html, {
     headers: {
