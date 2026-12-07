@@ -304,7 +304,7 @@ export default function Home() {
   return (
     <main className="planner">
       <header className="hero">
-        <div className="hero-art" aria-hidden="true"><img src="/swan-hero.svg" alt="" /></div>
+        <div className="hero-art" aria-hidden="true"><img src="/swan-hero.webp" alt="" /></div>
         <div className="hero-content">
           <div className="brand-row">
             <div className="brand-mark" aria-hidden="true">
