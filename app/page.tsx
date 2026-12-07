@@ -103,9 +103,7 @@ function SwanHero({ children }: { children: React.ReactNode }) {
       <div className="hero-art" aria-hidden="true"><img src="/swan-hero.webp" alt="" /></div>
       <div className="hero-content">
         <div className="brand-row">
-          <div className="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 48 48" role="presentation"><path d="M24 39V22M24 25C18 23 14 18 14 10M24 29C17 28 11 25 8 19M24 25C30 23 34 18 34 10M24 29C31 28 37 25 40 19M14 10l-5-5M14 10l5-5M8 19l-5-2M34 10l5-5M34 10l-5-5M40 19l5-2" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          </div>
+          <img className="brand-emblem" src="/swan-logo.png" alt="Swan Brothers Outdoors logo" width="200" height="197" />
           <div className="brand-copy"><div className="brand-name"><span>SWAN BROTHERS</span> <strong>OUTDOORS</strong></div><p>Realism Without Sacrifice</p></div>
         </div>
         {children}
@@ -332,19 +330,10 @@ export default function Home() {
 
   return (
     <main className="planner">
-      <header className="hero">
-        <div className="hero-art" aria-hidden="true"><img src="/swan-hero.webp" alt="" /></div>
-        <div className="hero-content">
-          <div className="brand-row">
-            <div className="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 48 48" role="presentation"><path d="M24 39V22M24 25C18 23 14 18 14 10M24 29C17 28 11 25 8 19M24 25C30 23 34 18 34 10M24 29C31 28 37 25 40 19M14 10l-5-5M14 10l5-5M8 19l-5-2M34 10l5-5M34 10l-5-5M40 19l5-2" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
-            </div>
-            <div className="brand-copy"><div className="brand-name"><span>SWAN BROTHERS</span> <strong>OUTDOORS</strong></div><p>Realism Without Sacrifice</p></div>
-          </div>
-          <h1><span>WEBSITE</span> <strong>QUESTIONNAIRE</strong></h1>
-          <p className="hero-description">We're rebuilding <strong>swanbrothersoutdoors.net</strong> — and before we touch a thing, we want it built around what <strong>you</strong> actually want. Answer what you can below. Short answers are fine, bullet points are fine, and you can skip anything you're not sure about yet.</p>
-        </div>
-      </header>
+      <SwanHero>
+        <h1><span>WEBSITE</span> <strong>QUESTIONNAIRE</strong></h1>
+        <p className="hero-description">We're rebuilding <strong>swanbrothersoutdoors.net</strong> — and before we touch a thing, we want it built around what <strong>you</strong> actually want. Answer what you can below. Short answers are fine, bullet points are fine, and you can skip anything you're not sure about yet.</p>
+      </SwanHero>
       <section className="form-card">
         <div className="progress-header"><span>{showReview ? "Final Review" : `SECTION ${sectionIndex + 1} OF ${sections.length} · PAGE ${questionPage + 1} OF ${sectionPageCount}`}</span><span>{progress}% complete</span></div>
         <div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div>
