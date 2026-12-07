@@ -340,7 +340,7 @@ export default function Home() {
         <h1><span>WEBSITE</span> <strong>QUESTIONNAIRE</strong></h1>
         <p className="hero-description">Just answer what you can below — short answers are fine, bullet points are fine, and skip anything you're not sure about yet.</p>
       </SwanHero>
-      <section className="form-card">
+      <div className="floating-tracker">
         <div className="progress-header"><span>{showReview ? "Final Review" : `SECTION ${sectionIndex + 1} OF ${sections.length} · PAGE ${questionPage + 1} OF ${sectionPageCount}`}</span><span>{progress}% complete</span></div>
         <div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div>
         <nav className="journey-steps" aria-label="Questionnaire sections">
@@ -351,6 +351,8 @@ export default function Home() {
             return <button type="button" key={item.title} className={"journey-step" + (index === sectionIndex && !showReview ? " active" : sectionComplete ? " complete" : "")} aria-current={index === sectionIndex && !showReview ? "step" : undefined} onClick={() => goToSection(index)}><span className="journey-dot">{sectionComplete ? "✓" : index + 1}</span><span className="journey-label"><span>{["Business", "Products", "Story", "Customers", "Design"][index]}</span>{stepPages > 1 && <span className="journey-pages" role="img" aria-label={`${stepPages} pages in this section`}>{Array.from({ length: stepPages }, (_, pageIndex) => <i key={pageIndex} className={"journey-page-dot" + (index === sectionIndex && !showReview && pageIndex === questionPage ? " current" : "")} />)}</span>}</span></button>;
           })}
         </nav>
+      </div>
+      <section className="form-card">
         {!showReview ? (
           <>
             <div className="section-heading"><h2>{section.title}</h2><p>{section.subtitle}</p></div>
