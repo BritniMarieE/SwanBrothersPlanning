@@ -126,27 +126,40 @@ export default function Home() {
   const reviewSections = [...visibleSections].sort((a, b) => sections.findIndex((item) => item.title === a.title) - sections.findIndex((item) => item.title === b.title));
 
   useEffect(() => {
-    setToken(new URLSearchParams(window.location.search).get("token") || "");
-  }, []);
-
-  useEffect(() => {
     let cancelled = false;
-    async function loadSubmission() {
-      if (token === null) return;
+    async function prepareQuestionnaire() {
       if (!isSupabaseConfigured) {
         setLoadError("The questionnaire is not connected to its database yet. The site administrator needs to finish the secure setup.");
         setLoading(false);
         return;
       }
-      if (!token) {
-        setLoading(false);
-        setLoadError("This questionnaire needs the private access link from Swan Brothers.");
-        return;
+
+      // Existing private invitation links remain supported. Visitors who open
+      // the main site receive a private draft automatically, with its token
+      // kept only in this browser tab rather than in the URL.
+      const urlToken = new URLSearchParams(window.location.search).get("token");
+      let accessToken = urlToken || window.sessionStorage.getItem("swan-planner-session-token");
+
+      if (!accessToken) {
+        const { data, error } = await supabase.rpc("create_planner_submission");
+        if (cancelled) return;
+        const created = Array.isArray(data) ? data[0] : data;
+        accessToken = created?.access_token || "";
+        if (error || !accessToken) {
+          setLoadError("We couldn't start the questionnaire. Please refresh the page or contact Swan Brothers.");
+          setLoading(false);
+          return;
+        }
       }
-      const { data, error } = await supabase.rpc("get_planner_submission", { p_access_token: token });
+
+      if (cancelled) return;
+      window.sessionStorage.setItem("swan-planner-session-token", accessToken);
+      setToken(accessToken);
+
+      const { data, error } = await supabase.rpc("get_planner_submission", { p_access_token: accessToken });
       if (cancelled) return;
       if (error || !data) {
-        setLoadError("We couldn't open this private link. Please check that you are using the complete link Swan Brothers sent you.");
+        setLoadError("We couldn't open the questionnaire. Please refresh the page or contact Swan Brothers.");
         setLoading(false);
         return;
       }
@@ -158,9 +171,10 @@ export default function Home() {
       setReadyToSave(record?.status !== "submitted");
       setSaveStatus(record?.status === "submitted" ? "Already submitted" : "All changes saved");
     }
-    loadSubmission();
+
+    prepareQuestionnaire();
     return () => { cancelled = true; };
-  }, [token]);
+  }, []);
 
   useEffect(() => {
     setQuestionPage((page) => Math.min(page, Math.max(0, sectionPageCount - 1)));
