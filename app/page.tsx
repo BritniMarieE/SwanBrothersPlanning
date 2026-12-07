@@ -97,6 +97,23 @@ function getVisibleQuestions(section: typeof sections[number], answers: Answers)
   return section.questions.filter((question) => questionIsVisible(question, answers));
 }
 
+function SwanHero({ children }: { children: React.ReactNode }) {
+  return (
+    <header className="hero">
+      <div className="hero-art" aria-hidden="true"><img src="/swan-hero.webp" alt="" /></div>
+      <div className="hero-content">
+        <div className="brand-row">
+          <div className="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" role="presentation"><path d="M24 39V22M24 25C18 23 14 18 14 10M24 29C17 28 11 25 8 19M24 25C30 23 34 18 34 10M24 29C31 28 37 25 40 19M14 10l-5-5M14 10l5-5M8 19l-5-2M34 10l5-5M34 10l-5-5M40 19l5-2" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </div>
+          <div className="brand-copy"><div className="brand-name"><span>SWAN BROTHERS</span> <strong>OUTDOORS</strong></div><p>Realism Without Sacrifice</p></div>
+        </div>
+        {children}
+      </div>
+    </header>
+  );
+}
+
 export default function Home() {
   const [token, setToken] = useState<string | null>(null);
   const [sectionIndex, setSectionIndex] = useState(0);
@@ -294,11 +311,23 @@ export default function Home() {
   if (loading) return <main className="planner"><section className="form-card"><p className="save-status">Opening your secure questionnaire…</p></section></main>;
 
   if (loadError) {
-    return <main className="planner"><header className="hero"><div className="brand-logo"><img src="https://swanbrothersoutdoors.net/cdn/shop/files/swanbro10.png?v=1736277312&width=600" alt="Swan Brothers Outdoors logo" /></div><p className="eyebrow">SWAN BROTHERS OUTDOORS</p><h1>Private Project Questionnaire</h1></header><section className="form-card"><p className="review-note">{loadError}</p></section></main>;
+    return <main className="planner"><SwanHero><h1><span>WEBSITE</span> <strong>QUESTIONNAIRE</strong></h1></SwanHero><section className="form-card"><p className="review-note">{loadError}</p></section></main>;
   }
 
   if (submitted) {
-    return <main className="planner"><header className="hero"><div className="brand-logo"><img src="https://swanbrothersoutdoors.net/cdn/shop/files/swanbro10.png?v=1736277312&width=600" alt="Swan Brothers Outdoors logo" /></div><p className="eyebrow">SWAN BROTHERS OUTDOORS</p><h1>Thank You.</h1><p className="hero-description">Your answers have been securely submitted. We appreciate you taking the time to help shape the next chapter of Swan Brothers Outdoors.</p><p className="hero-welcome">We'll review your goals and use your answers to outline a website direction, recommended features, and practical next steps. Thank you for helping shape what's next.</p></header><section className="form-card"><p className="save-status">{saveStatus}</p></section></main>;
+    return (
+      <main className="planner">
+        <SwanHero>
+          <h1><span>THANK</span> <strong>YOU.</strong></h1>
+          <p className="hero-description">Your answers have been securely submitted. We appreciate you taking the time to help shape the next chapter of Swan Brothers Outdoors.</p>
+        </SwanHero>
+        <section className="form-card thank-you-card">
+          <div className="thank-you-check" aria-hidden="true"><svg viewBox="0 0 24 24" role="presentation"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
+          <h2>Your questionnaire has been submitted.</h2>
+          <p>We'll review your goals and use your answers to outline a website direction, recommended features, and practical next steps. Thank you for helping shape what's next.</p>
+        </section>
+      </main>
+    );
   }
 
   return (
