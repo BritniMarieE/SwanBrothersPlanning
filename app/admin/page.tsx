@@ -24,6 +24,7 @@ export default function AdminPage() {
   const [newLink,setNewLink] = useState("");
   const [busy,setBusy] = useState(false);
   const [showEmpty,setShowEmpty] = useState(false);
+  const [searchTerm,setSearchTerm] = useState("");
 
   async function refreshSubmissions() {
     const response = await fetch("/api/admin/submissions");
@@ -60,7 +61,7 @@ export default function AdminPage() {
   const isEmptyDraft=(submission: Submission)=>submission.status!=="submitted"&&answerCount(submission)===0;
   const sortedSubmissions=[...submissions].sort((a,b)=>(a.status===b.status?0:a.status==="submitted"?-1:1)||(new Date(b.updated_at||b.created_at||0).getTime()-new Date(a.updated_at||a.created_at||0).getTime()));
   const emptyCount=sortedSubmissions.filter(isEmptyDraft).length;
-  const shownSubmissions=showEmpty?sortedSubmissions:sortedSubmissions.filter(submission=>!isEmptyDraft(submission));
+  const shownSubmissions=(showEmpty?sortedSubmissions:sortedSubmissions.filter(submission=>!isEmptyDraft(submission))).filter(submission=>!searchTerm.trim() || [submission.id,submission.status,...Object.values(submission.answers||{})].join(" ").toLowerCase().includes(searchTerm.trim().toLowerCase()));
   if(checking)return <main className="planner"><section className="form-card"><p className="save-status">Opening the private dashboard…</p></section></main>;
 
   return <main className="planner">
@@ -78,22 +79,38 @@ export default function AdminPage() {
       <div className="form-actions"><button className="continue-button" type="button" onClick={createLink} disabled={busy}>{busy?"Please wait…":"Create Private Questionnaire Link"}</button><button className="back-button" type="button" onClick={handleSignOut}>Sign Out</button></div>
       {newLink&&<div className="review-section"><h3>New private link</h3><p className="review-note">Send this link only to the person completing the questionnaire. It grants access to that questionnaire.</p><input aria-label="New private questionnaire link" readOnly value={newLink}/><div className="form-actions"><button className="continue-button" type="button" onClick={copyLink}>Copy Link</button></div></div>}
       {message&&<p className="save-status" role="status">{message}</p>}
-      <div className="review-section"><div className="review-title"><h3>All submissions</h3><button className="edit-button" type="button" onClick={refreshSubmissions}>Refresh</button></div>
+      <div className="review-section">
+        <div className="review-title"><h3>All submissions</h3><button className="edit-button" type="button" onClick={refreshSubmissions}>Refresh</button></div>
         <div className="form-actions" style={{margin:"14px 0"}}><a className="continue-button" href="/api/admin/submissions/csv" style={{display:"inline-flex",alignItems:"center",textDecoration:"none"}}>Download all as CSV</a></div>
-        <p className="review-note">Click a row to open it and read the answers. Submitted questionnaires are listed first and open automatically.</p>
-        {shownSubmissions.length===0?<p className="review-note">No answers have been saved yet.</p>:shownSubmissions.map(submission=><details className="review-answer" key={submission.id} open={submission.status==="submitted"}>
-          <summary style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",flexWrap:"wrap"}}>
-            <span><strong>{submission.status==="submitted"?"Submitted":"In progress"}</strong> · {answerCount(submission)} answers · {submission.id.slice(0,8)} · Updated {(submission.updated_at||submission.created_at)?new Date((submission.updated_at||submission.created_at) as string).toLocaleString():""}</span>
-            <span className="form-actions" onClick={event=>event.stopPropagation()} style={{margin:0,display:"flex",flexWrap:"wrap",gap:"8px"}}>
-              <a className="continue-button" href={"/api/admin/submissions/"+submission.id+"/print"} target="_blank" rel="noreferrer" onClick={event=>event.stopPropagation()} style={{display:"inline-flex",alignItems:"center",textDecoration:"none"}}>Download whole submission (PDF)</a>
-              <a className="back-button" href={"/api/admin/submissions/"+submission.id+"/csv"} onClick={event=>event.stopPropagation()} style={{display:"inline-flex",alignItems:"center",textDecoration:"none"}}>Download whole submission (CSV)</a>
-            </span>
-          </summary>
-          {answerCount(submission)===0&&<p className="review-note">No answers saved in this session yet.</p>}
-          {answerSections.map(group=>{const entries=group.keys.filter(key=>String(submission.answers?.[key]||"").trim());if(!entries.length)return null;return <div className="review-section" key={group.title}><h3>{group.title}</h3>{entries.map(key=><div key={key} className="admin-answer"><p><strong>{answerLabels[key]||key}:</strong> {key==="brand_assets"?"Files attached":(submission.answers[key]||"").split("|||").filter(Boolean).join(", ")}</p>
-            {key==="brand_assets"&&(submission.answers[key]||"").split("|||").filter(Boolean).map(path=><p key={path}><a href={"/api/admin/file?path="+encodeURIComponent(path)} target="_blank" rel="noreferrer">{path.split("/").pop()?.replace(/^[^-]+-/,"")||"Open file"} · Open file</a></p>)}
-          </div>)}</div>})}
-        </details>)}
+        <div className="question" style={{margin:"14px 0"}}>
+          <label htmlFor="submission-search">Find a submission</label>
+          <input id="submission-search" type="search" value={searchTerm} onChange={event=>setSearchTerm(event.target.value)} placeholder="Search answers or submission ID"/>
+        </div>
+        <p className="review-note">Select a submission to view all of its answers. Newest activity appears first.</p>
+        {shownSubmissions.length===0?<p className="review-note">No matching submissions found.</p>:shownSubmissions.map(submission=>{
+          const entries=answerSections.flatMap(group=>group.keys.filter(key=>String(submission.answers?.[key]||"").trim()).map(key=>({key,question:answerLabels[key]||key})));
+          return <details className="review-answer" key={submission.id}>
+            <summary style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",flexWrap:"wrap",padding:"16px"}}>
+              <span style={{display:"flex",flexDirection:"column",gap:"5px",minWidth:"220px"}}>
+                <strong>{submission.status==="submitted"?"Submitted":"In Progress"} · {answerCount(submission)} {answerCount(submission)===1?"answer":"answers"}</strong>
+                <span style={{fontSize:"0.9em",opacity:0.78}}>Updated {(submission.updated_at||submission.created_at)?new Date((submission.updated_at||submission.created_at) as string).toLocaleString():""} · ID {submission.id.slice(0,8)}</span>
+              </span>
+              <span style={{fontWeight:700,whiteSpace:"nowrap"}}>View answers ↓</span>
+            </summary>
+            <div style={{padding:"4px 16px 18px"}}>
+              <div className="form-actions" style={{margin:"8px 0 18px",gap:"8px",flexWrap:"wrap"}}>
+                <a className="continue-button" href={"/api/admin/submissions/"+submission.id+"/print"} target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",textDecoration:"none"}}>Download PDF</a>
+                <a className="back-button" href={"/api/admin/submissions/"+submission.id+"/csv"} style={{display:"inline-flex",alignItems:"center",textDecoration:"none"}}>Download CSV</a>
+              </div>
+              {entries.length===0?<p className="review-note">No answers saved in this session yet.</p>:<div style={{display:"grid",gap:"0"}}>
+                {entries.map(({key,question})=><div key={key} className="admin-answer" style={{padding:"12px 0",borderTop:"1px solid rgba(255,255,255,0.12)"}}>
+                  <p style={{margin:0,lineHeight:1.6}}><strong>{question}:</strong> {key==="brand_assets"?"Files attached":(submission.answers[key]||"").split("|||").filter(Boolean).join(", ")}</p>
+                  {key==="brand_assets"&&(submission.answers[key]||"").split("|||").filter(Boolean).map(filePath=><p key={filePath} style={{margin:"8px 0 0"}}><a href={"/api/admin/file?path="+encodeURIComponent(filePath)} target="_blank" rel="noreferrer">{filePath.split("/").pop()?.replace(/^[^-]+-/,"")||"Open file"} · Open file</a></p>)}
+                </div>)}
+              </div>}
+            </div>
+          </details>;
+        })}
         {emptyCount>0&&<div className="form-actions"><button className="back-button" type="button" onClick={()=>setShowEmpty(value=>!value)}>{showEmpty?"Hide empty sessions":`Show ${emptyCount} empty session${emptyCount===1?"":"s"} (opened but nothing answered)`}</button></div>}
       </div>
     </section>}
