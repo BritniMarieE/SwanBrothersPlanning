@@ -10,6 +10,7 @@ type Question = {
   id: string;
   label: string;
   type: "choice" | "multi" | "text" | "email" | "upload";
+  number?: number;
   required?: boolean;
   options?: string[];
   placeholder?: string;
@@ -18,73 +19,51 @@ type Question = {
 };
 
 const sections: { title: string; subtitle: string; questions: Question[] }[] = [
-  {
-    title: "Your Business",
-    subtitle: "Let's start with the big picture and what you want the website to do.",
-    questions: [
-      { id: "main_goal_choice", label: "What is the biggest thing you want the new website to accomplish?", type: "choice", options: ["Sell products directly online", "Grow wholesale accounts", "Build brand awareness", "Tell the Swan Brothers story", "A combination of these", "We're still figuring that out"] },
-      { id: "wholesale_growth_priorities", label: "What would help you grow wholesale accounts?", type: "multi", options: ["Make it easier for new dealers to apply", "Give existing dealers access to wholesale pricing", "Allow dealers to place orders online", "Make product catalogs and line sheets easy to access", "Help retailers discover and contact Swan Brothers", "Not sure yet"], showIf: { id: "main_goal_choice", includes: ["Grow wholesale accounts", "A combination of these"] } },
-      { id: "wholesale_growth_details", label: "Tell us a little more about the wholesale growth you're looking for.", type: "text", placeholder: "For example: types of retailers you want to reach, current challenges, or goals...", showIf: { id: "main_goal_choice", includes: ["Grow wholesale accounts", "A combination of these"] } },
-      { id: "awareness_priorities", label: "What would you most like more people to know about Swan Brothers Outdoors?", type: "multi", options: ["The Hail Mary and Drifter products", "What makes the products different", "The brothers and the story behind the brand", "The Realism Without Sacrifice philosophy", "Where to buy / find a dealer", "Not sure yet"], showIf: { id: "main_goal_choice", includes: ["Build brand awareness", "A combination of these"] } },
-      { id: "awareness_details", label: "Are there particular audiences, communities, or places you'd like to reach?", type: "text", placeholder: "For example: elk hunters, hunting retailers, regional communities, or outdoor creators...", showIf: { id: "main_goal_choice", includes: ["Build brand awareness", "A combination of these"] } },
-      { id: "story_goal_details", label: "What parts of the Swan Brothers story would you most like visitors to understand?", type: "multi", options: ["How the business started", "The brothers' hunting experience", "The values behind the products", "How products are designed and tested", "The people and community behind the brand", "Not sure yet"], showIf: { id: "main_goal_choice", includes: ["Tell the Swan Brothers story", "A combination of these"] } },
-      { id: "goal_guidance", label: "What are you hoping the new website will help you figure out?", type: "multi", options: ["How to sell more products", "How to attract and support dealers", "How to explain the brand and products", "What features a modern website should have", "What to prioritize first"], showIf: { id: "main_goal_choice", includes: ["We're still figuring that out"] } },
-      { id: "main_goal", label: "Anything else you want the website to accomplish?", type: "text", placeholder: "Tell us about any other goals...", help: "Optional" },
-      { id: "success", label: "What would make you say the new website is successful after 3 months?", type: "text", placeholder: "For example: more sales, more dealer inquiries, stronger brand recognition..." }
-    ]
-  },
-  {
-    title: "Products & Shopping",
-    subtitle: "We'll tailor these questions to the way you sell.",
-    questions: [
-      { id: "new_products", label: "Are there new products you plan to launch?", type: "choice", options: ["Yes", "No", "Possibly / not finalized"] },
-      { id: "new_products_details", label: "Tell us about upcoming products and launch timing.", type: "text", placeholder: "Product names, estimated dates, details...", showIf: { id: "new_products", includes: ["Yes", "Possibly / not finalized"] } },
-      { id: "top_products", label: "Which products should receive the most attention on the website?", type: "text", placeholder: "For example: Hail Mary, Drifter, or upcoming products..." },
-      { id: "inventory", label: "How do you manage inventory and sold-out products?", type: "choice", options: ["Inventory is tracked automatically", "We update stock manually", "Products are made to order", "We don't track inventory online", "Not sure"] },
-      { id: "inventory_details", label: "Anything we should know about inventory, product options, or bundles?", type: "text", placeholder: "Sizes, colors, variations, limited runs, bundles...", showIf: { id: "inventory", includes: ["We update stock manually", "Products are made to order", "We don't track inventory online"] } }
-    ]
-  },
-  {
-    title: "Your Story & Content",
-    subtitle: "Show customers what makes Swan Brothers Outdoors different.",
-    questions: [
-      { id: "brand_story_interest", label: "Would you like a section telling the story of the brothers and the business?", type: "choice", options: ["Yes, definitely", "Maybe", "No, keep the focus on products"] },
-      { id: "brand_story", label: "What should customers know about the brothers and the story behind the business?", type: "text", placeholder: "Share the story, values, history, and personality...", showIf: { id: "brand_story_interest", includes: ["Yes, definitely", "Maybe"] } },
-      { id: "brand_message", label: "What does “Realism Without Sacrifice” mean to your business?", type: "text", placeholder: "Tell us what this message means to you..." },
-      { id: "photos", label: "What photos or videos do you currently have available?", type: "multi", options: ["Product photography", "Hunting / field photos", "Lifestyle / brand photography", "Videos", "Customer photos or videos", "Very little content so far"] },
-      { id: "brand_assets", label: "Upload any logos, product photos, brand guides, or examples you'd like us to see.", type: "upload", placeholder: "Choose files to upload", help: UPLOAD_HELP },
-      { id: "product_details", label: "What product specifications or demonstrations should we include for Hail Mary and Drifter?", type: "text", placeholder: "List details, features, comparisons, or demonstrations..." },
-      { id: "reviews_available", label: "Do you have customer reviews or testimonials we can use?", type: "choice", options: ["Yes", "No", "Not sure"] },
-      { id: "reviews", label: "Where can we find customer reviews or testimonials?", type: "text", placeholder: "Website, social media, email, or other source...", showIf: { id: "reviews_available", includes: ["Yes"] } }
-    ]
-  },
-  {
-    title: "Customer Experience",
-    subtitle: "Let's make it easy for customers to get what they need.",
-    questions: [
-      { id: "ideal_customer", label: "Who are your customers, and what do they care most about?", type: "text", placeholder: "Describe the people most likely to buy your products and what matters most to them..." },
-      { id: "fulfillment", label: "How are orders currently fulfilled and shipped?", type: "choice", options: ["Packed and shipped by Swan Brothers", "Fulfilled by a third-party service", "A mix of both", "Not selling online yet"] },
-      { id: "shipping", label: "Who handles shipping and fulfillment, and how does the process work?", type: "text", placeholder: "Tell us who packs and ships orders...", showIf: { id: "fulfillment", includes: ["Packed and shipped by Swan Brothers", "A mix of both"] } },
-      { id: "shipping_rates", label: "What shipping rates, delivery times, and destinations do you offer?", type: "text", placeholder: "Share any shipping details..." },
-      { id: "returns_policy", label: "Do you currently have a return or exchange policy?", type: "choice", options: ["Yes", "No", "Need to create or update one"] },
-      { id: "returns", label: "What is your current return or exchange policy?", type: "text", placeholder: "Describe your policy or what you would like it to be...", showIf: { id: "returns_policy", includes: ["Yes", "Need to create or update one"] } },
-      { id: "contact", label: "What contact information should customers see?", type: "text", placeholder: "Business email, phone number, contact preferences..." },
-      { id: "support", label: "Who will respond to customer questions?", type: "choice", options: ["One of the brothers", "A team member", "Shared responsibility", "Not decided yet"] },
-      { id: "support_expectation", label: "Are there response-time expectations or support details we should communicate?", type: "text", placeholder: "For example: response within one business day...", showIf: { id: "support", includes: ["One of the brothers", "A team member", "Shared responsibility"] } }
-    ]
-  },
-  {
-    title: "Design & Next Steps",
-    subtitle: "A few final details will help us plan the right solution.",
-    questions: [
-      { id: "design_style", label: "Which visual direction feels closest to the brand?", type: "multi", options: ["Rugged / outdoors", "Clean / modern", "Premium / high-end", "Bold / tactical", "Minimal / product-focused", "Traditional hunting heritage", "Not sure"] },
-      { id: "design", label: "What colors, websites, or visual details do you like or dislike?", type: "text", placeholder: "Share examples, colors, or anything you want us to avoid..." },
-      { id: "social", label: "Which social media accounts and marketing tools should connect to the website?", type: "multi", options: ["Instagram", "Facebook", "YouTube", "TikTok", "Email newsletter", "Google Analytics", "Other", "None right now"] },
-      { id: "social_other", label: "Which other platforms or tools should connect?", type: "text", placeholder: "List any additional tools...", showIf: { id: "social", includes: ["Other"] } },
-      { id: "platform_known", label: "Do you know which platform currently runs your website and online store?", type: "choice", options: ["Shopify", "WordPress / WooCommerce", "Wix / Squarespace", "Another platform", "I don't know"] },
-      { id: "platform", label: "If you know, tell us the platform and any important details.", type: "text", placeholder: "Platform name, account owner, connected services...", showIf: { id: "platform_known", includes: ["Shopify", "WordPress / WooCommerce", "Wix / Squarespace", "Another platform"] } },
-    ]
-  }
+  { title: "Your Business", subtitle: "The goal", questions: [
+    { id:"main_goal_choice", number:1, label:"What is the biggest thing you want the new website to accomplish?", type:"choice", options:["Sell products directly online","Grow wholesale accounts","Build brand awareness","Tell the Swan Brothers story","A combination of these","We're still figuring that out"] },
+    { id:"main_goal_details", number:1, label:"Tell us more about your goal (optional).", type:"text", placeholder:"Tell us more about your goal (optional)." },
+    { id:"wholesale_growth_priorities", number:2, label:"What would help you grow wholesale accounts?", type:"multi", options:["Make it easier for new dealers to apply","Give existing dealers access to wholesale pricing","Allow dealers to place orders online","Make product catalogs and line sheets easy to access","Help retailers discover and contact Swan Brothers","Not sure yet"], showIf:{id:"main_goal_choice",includes:["Grow wholesale accounts","A combination of these"]} },
+    { id:"wholesale_growth_details", number:2, label:"Tell us a little more about the wholesale growth you're looking for.", type:"text", placeholder:"Tell us a little more about the wholesale growth you're looking for.", showIf:{id:"main_goal_choice",includes:["Grow wholesale accounts","A combination of these"]} },
+    { id:"awareness_priorities", number:3, label:"What would you most like more people to know about Swan Brothers Outdoors?", type:"multi", options:["The Hail Mary and Drifter products","What makes the products different","The brothers and the story behind the brand","The Realism Without Sacrifice philosophy","Where to buy / find a dealer","Not sure yet"], showIf:{id:"main_goal_choice",includes:["Build brand awareness","A combination of these"]} },
+    { id:"awareness_details", number:3, label:"Are there particular audiences, communities, or places you'd like to reach?", type:"text", placeholder:"Are there particular audiences, communities, or places you'd like to reach?", showIf:{id:"main_goal_choice",includes:["Build brand awareness","A combination of these"]} },
+    { id:"story_goal_details", number:4, label:"What parts of the Swan Brothers story would you most like visitors to understand?", type:"multi", options:["How the business started","The brothers' hunting experience","The values behind the products","How products are designed and tested","The people and community behind the brand","Not sure yet"], showIf:{id:"main_goal_choice",includes:["Tell the Swan Brothers story","A combination of these"]} },
+    { id:"goal_guidance", number:5, label:"What are you hoping the new website will help you figure out?", type:"multi", options:["How to sell more products","How to attract and support dealers","How to explain the brand and products","What features a modern website should have","What to prioritize first"], showIf:{id:"main_goal_choice",includes:["We're still figuring that out"]} },
+    { id:"success", number:6, label:"What would make you say the new website is successful after 3 months?", type:"text", placeholder:"For example: more sales, more dealer inquiries, stronger brand recognition..." }
+  ]},
+  { title:"Products & Shopping", subtitle:"Products and how they are sold", questions:[
+    {id:"new_products",number:7,label:"Are there new products you plan to launch?",type:"choice",options:["Yes","No","Possibly / not finalized"]},
+    {id:"new_products_details",number:7,label:"If yes, tell us about them and the launch timing.",type:"text",placeholder:"Product names, estimated dates, details.",showIf:{id:"new_products",includes:["Yes","Possibly / not finalized"]}},
+    {id:"top_products",number:8,label:"Which products should receive the most attention on the website?",type:"text",placeholder:"For example: Hail Mary, Drifter, or upcoming products..."},
+    {id:"inventory",number:9,label:"How do you manage inventory and sold-out products?",type:"choice",options:["Inventory is tracked automatically","We update stock manually","Products are made to order","We don't track inventory online","Not sure"]},
+    {id:"inventory_details",number:9,label:"Anything we should know about inventory, product options, or bundles?",type:"text",placeholder:"Anything we should know about inventory, product options, or bundles?"}
+  ]},
+  {title:"Your Story & Content",subtitle:"The story, assets, and product content",questions:[
+    {id:"brand_story_interest",number:10,label:"Would you like a section telling the story of the brothers and the business?",type:"choice",options:["Yes, definitely","Maybe","No, keep the focus on products"]},
+    {id:"brand_story",number:11,label:"What should customers know about the brothers and the story behind the business? What does “Realism Without Sacrifice” mean to you?",type:"text",placeholder:"Share the story, values, history, personality, and what the brand message means to you...",showIf:{id:"brand_story_interest",includes:["Yes, definitely","Maybe"]}},
+    {id:"photos",number:12,label:"What photos or videos do you currently have?",type:"multi",options:["Product photography","Hunting / field photos","Lifestyle / brand photography","Videos","Customer photos or videos","Very little content so far"]},
+    {id:"brand_assets",number:12,label:"Can you upload logos, photos, or brand guides?",type:"upload",placeholder:"Choose files to upload",help:UPLOAD_HELP},
+    {id:"product_details",number:13,label:"What product specifications or demonstrations should we include for Hail Mary and Drifter?",type:"text",placeholder:"List details, features, comparisons, or demonstrations..."},
+    {id:"reviews_available",number:14,label:"Do you have customer reviews or testimonials we can use?",type:"choice",options:["Yes","No","Not sure"]},
+    {id:"reviews",number:14,label:"If yes, where can we find them?",type:"text",placeholder:"Website, social media, email, or other source.",showIf:{id:"reviews_available",includes:["Yes"]}}
+  ]},
+  {title:"Customer Experience",subtitle:"Customers, fulfillment, and support",questions:[
+    {id:"ideal_customer",number:15,label:"Who are your customers, and what do they care most about?",type:"text",placeholder:"Describe your customers and what matters most to them..."},
+    {id:"fulfillment",number:15,label:"How are orders currently fulfilled and shipped?",type:"choice",options:["Packed and shipped by Swan Brothers","Fulfilled by a third-party service","A mix of both","Not selling online yet"]},
+    {id:"shipping",number:15,label:"Shipping details (optional)",type:"text",placeholder:"Who handles shipping, what are the rates, delivery times, and destinations?"},
+    {id:"returns_policy",number:16,label:"Do you currently have a return or exchange policy?",type:"choice",options:["Yes","No","Need to create or update one"]},
+    {id:"returns",number:16,label:"Return or exchange policy details (optional)",type:"text",placeholder:"What is your current return or exchange policy, or what would you like it to be?"},
+    {id:"contact",number:16,label:"What contact information should customers see?",type:"text",placeholder:"Business email, phone, contact preferences..."},
+    {id:"support",number:16,label:"Who will respond to customer questions, and how quickly?",type:"choice",options:["One of the brothers","A team member","Shared responsibility","Not decided yet"]},
+    {id:"support_expectation",number:16,label:"Response-time note (optional)",type:"text",placeholder:"How quickly should customers expect a response?"}
+  ]},
+  {title:"Design & Next Steps",subtitle:"Visual direction and website connections",questions:[
+    {id:"design_style",number:17,label:"Which visual direction feels closest to the brand?",type:"multi",options:["Rugged / outdoors","Clean / modern","Premium / high-end","Bold / tactical","Minimal / product-focused","Traditional hunting heritage","Not sure"]},
+    {id:"design",number:17,label:"What colors, websites, or visual details do you like or dislike?",type:"text",placeholder:"Colors, websites, or visual details you like or dislike."},
+    {id:"social",number:18,label:"Which social media accounts and marketing tools should connect to the website?",type:"multi",options:["Instagram","Facebook","YouTube","TikTok","Email newsletter","Google Analytics","Other","None right now"]},
+    {id:"social_other",number:18,label:"Other platforms or tools (optional)",type:"text",placeholder:"Which other platforms or tools should connect?",showIf:{id:"social",includes:["Other"]}},
+    {id:"platform_known",number:18,label:"Do you know which platform runs your website and online store?",type:"choice",options:["Shopify","WordPress","WooCommerce","Wix","Squarespace","Another platform","I don't know"]},
+    {id:"platform",number:18,label:"Platform details (optional)",type:"text",placeholder:"Platform name, account owner, connected services.",showIf:{id:"platform_known",includes:["Shopify","WordPress","WooCommerce","Wix","Squarespace","Another platform"]}}
+  ]}
 ];
 
 function questionIsVisible(question: Question, answers: Answers) {
@@ -131,8 +110,8 @@ export default function Home() {
     questions: getVisibleQuestions(section, answers)
   })), [answers]);
   const visibleQuestions = useMemo(() => visibleSections.flatMap((section) => section.questions), [visibleSections]);
-  const totalQuestions = visibleQuestions.length;
-  const answeredQuestions = visibleQuestions.filter((question) => (answers[question.id] || "").trim().length > 0).length;
+  const totalQuestions = new Set(visibleQuestions.map(question => question.number ?? question.id)).size;
+  const answeredQuestions = new Set(visibleQuestions.filter((question) => (answers[question.id] || "").trim().length > 0).map(question => question.number ?? question.id)).size;
   const section = visibleSections[sectionIndex];
   const questionsPerPage = 4;
   const sectionPageCount = Math.max(1, Math.ceil(section.questions.length / questionsPerPage));
@@ -284,7 +263,7 @@ export default function Home() {
     const selected = (answers[question.id] || "").split("|||").filter(Boolean);
     return (
       <div className="question" key={question.id}>
-        <label htmlFor={question.id}><span className="question-number">{String(index + 1).padStart(2, "0")}</span>{question.label}</label>
+        <label htmlFor={question.id}><span className="question-number">{String(question.number ?? index + 1).padStart(2, "0")}</span>{question.label}</label>
         {question.help && <p className="question-help">{question.help}</p>}
         {question.type === "text" ? (
           <textarea id={question.id} value={answers[question.id] || ""} onChange={(event) => updateAnswer(question.id, event.target.value)} placeholder={question.placeholder} rows={3} required={question.required} />
