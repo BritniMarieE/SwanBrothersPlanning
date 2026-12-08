@@ -110,7 +110,7 @@ export default function Home() {
     questions: getVisibleQuestions(section, answers)
   })), [answers]);
   const visibleQuestions = useMemo(() => visibleSections.flatMap((section) => section.questions), [visibleSections]);
-  const totalQuestions = new Set(visibleQuestions.map(question => question.number ?? question.id)).size;
+  const totalQuestions = 18;
   const answeredQuestions = new Set(visibleQuestions.filter((question) => (answers[question.id] || "").trim().length > 0).map(question => question.number ?? question.id)).size;
   const section = visibleSections[sectionIndex];
   const questionsPerPage = 4;
@@ -342,9 +342,13 @@ export default function Home() {
             <div className="section-heading"><h2>Review Your Answers</h2><p>Only the questions relevant to your selections are shown below. You can go back and make changes before submitting.</p></div>
             {reviewSections.map((item, index) => (
               <div className="review-section" key={item.title}>
-                <div className="review-title"><h3>{item.title}</h3><button type="button" className="edit-button" onClick={() => { setSectionIndex(index); setQuestionPage(0); setShowReview(false); }}>Edit</button></div>
-                {item.questions.map((question) => (
-                  <div className="review-answer" key={question.id}><strong>{question.label}</strong><p>{question.type === "multi" ? ((answers[question.id] || "").split("|||").filter(Boolean).join(", ") || "Not answered") : (answers[question.id] || "Not answered")}</p></div>
+                <div className="review-title"><h3>{item.title}</h3></div>
+                {item.questions.map((question, questionIndex) => (
+                  <div className="review-answer" key={question.id}>
+                    <strong>{question.label}</strong>
+                    <p>{question.type === "multi" ? ((answers[question.id] || "").split("|||").filter(Boolean).join(", ") || "Not answered") : (question.type === "upload" ? ((answers[question.id] || "").split("|||").filter(Boolean).map(file => file.split("/").pop()).join(", ") || "Not answered") : (answers[question.id] || "Not answered"))}</p>
+                    <button type="button" className="edit-button" onClick={() => { setSectionIndex(index); setQuestionPage(Math.floor(questionIndex / questionsPerPage)); setShowReview(false); window.scrollTo({top:0,behavior:"smooth"}); }}>Edit</button>
+                  </div>
                 ))}
               </div>
             ))}
