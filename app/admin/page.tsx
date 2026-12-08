@@ -25,6 +25,7 @@ export default function AdminPage() {
   const [busy,setBusy] = useState(false);
   const [showEmpty,setShowEmpty] = useState(false);
   const [searchTerm,setSearchTerm] = useState("");
+  const [deletingId,setDeletingId] = useState<string | null>(null);
 
   async function refreshSubmissions() {
     const response = await fetch("/api/admin/submissions");
@@ -57,6 +58,26 @@ export default function AdminPage() {
   }
   async function copyLink(){if(!newLink)return;await navigator.clipboard.writeText(newLink);setMessage("Private questionnaire link copied.");}
   async function handleSignOut(){await fetch("/api/admin/session",{method:"DELETE"});setIsAdmin(false);setSubmissions([]);setNewLink("");}
+  async function deleteSubmission(submission: Submission) {
+    const confirmed = window.confirm(`Permanently delete submission ${submission.id.slice(0,8)}? This cannot be undone.`);
+    if (!confirmed) return;
+    setDeletingId(submission.id);
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/submissions/" + submission.id, { method: "DELETE" });
+      const data = await response.json();
+      if (!response.ok) {
+        setMessage(data.error || "The submission could not be deleted.");
+        return;
+      }
+      setSubmissions(current => current.filter(item => item.id !== submission.id));
+      setMessage("Submission deleted.");
+    } catch {
+      setMessage("The submission could not be deleted. Please try again.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
   const answerCount=(submission: Submission)=>answerSections.reduce((total,group)=>total+group.keys.filter(key=>String(submission.answers?.[key]||"").trim()).length,0);
   const isEmptyDraft=(submission: Submission)=>submission.status!=="submitted"&&answerCount(submission)===0;
   const sortedSubmissions=[...submissions].sort((a,b)=>(a.status===b.status?0:a.status==="submitted"?-1:1)||(new Date(b.updated_at||b.created_at||0).getTime()-new Date(a.updated_at||a.created_at||0).getTime()));
@@ -99,6 +120,9 @@ export default function AdminPage() {
             </summary>
             <div style={{padding:"4px 16px 18px"}}>
               <div className="form-actions" style={{margin:"8px 0 18px",gap:"8px",flexWrap:"wrap"}}>
+                <button className="back-button" type="button" onClick={()=>deleteSubmission(submission)} disabled={deletingId===submission.id} style={{borderColor:"#a94b43",color:"#e5a09a",marginLeft:"auto"}}>
+                  {deletingId===submission.id?"Deleting…":"Delete submission"}
+                </button>
                 <a className="continue-button" href={"/api/admin/submissions/"+submission.id+"/print"} target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",textDecoration:"none"}}>Download PDF</a>
                 <a className="back-button" href={"/api/admin/submissions/"+submission.id+"/csv"} style={{display:"inline-flex",alignItems:"center",textDecoration:"none"}}>Download CSV</a>
               </div>
