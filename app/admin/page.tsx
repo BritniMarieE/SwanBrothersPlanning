@@ -2,8 +2,51 @@
 
 import { useEffect, useState } from "react";
 
-const answerSections = [{"title":"Your Business","keys":["main_goal_choice","wholesale_growth_priorities","wholesale_growth_details","awareness_priorities","awareness_details","story_goal_details","goal_guidance","main_goal","success"]},{"title":"Products & Shopping","keys":["new_products","new_products_details","top_products","inventory","inventory_details"]},{"title":"Your Story & Content","keys":["brand_story_interest","brand_story","brand_message","photos","brand_assets","product_details","reviews_available","reviews"]},{"title":"Customer Experience","keys":["ideal_customer","fulfillment","shipping","shipping_rates","returns_policy","returns","contact","support","support_expectation"]},{"title":"Design & Next Steps","keys":["design_style","design","social","social_other","platform_known","platform"]}];
-const answerLabels: Record<string,string> = {"main_goal_choice":"Primary website goal","wholesale_growth_priorities":"Wholesale growth priorities","wholesale_growth_details":"Wholesale growth details","awareness_priorities":"Brand awareness priorities","awareness_details":"Target audiences","story_goal_details":"Story priorities","goal_guidance":"Website planning priorities","main_goal":"Additional goals","ideal_customer":"Customers and what they care about","success":"Three-month success","new_products":"Upcoming products","new_products_details":"Upcoming product details","top_products":"Priority products","inventory":"Inventory management","inventory_details":"Inventory details","brand_story_interest":"Company story section","brand_story":"Company story","brand_message":"Brand message","photos":"Available photos and videos","brand_assets":"Uploaded brand assets","product_details":"Product details","reviews_available":"Customer testimonials","reviews":"Testimonial sources","fulfillment":"Order fulfillment","shipping":"Shipping process","shipping_rates":"Shipping rates and destinations","returns_policy":"Return policy status","returns":"Return / exchange policy","contact":"Customer contact information","support":"Customer support owner","support_expectation":"Support expectations","design_style":"Visual direction","design":"Design preferences","social":"Social and marketing integrations","social_other":"Other integrations","platform_known":"Current website platform","platform":"Platform details"};
+const answerSections = [
+  { title: "Your Business", keys: ["main_goal_choice","main_goal_details","wholesale_growth_priorities","wholesale_growth_details","awareness_priorities","awareness_details","story_goal_details","goal_guidance","success"] },
+  { title: "Products & Shopping", keys: ["new_products","new_products_details","top_products","inventory","inventory_details"] },
+  { title: "Your Story & Content", keys: ["brand_story_interest","brand_story","photos","brand_assets","product_details","reviews_available","reviews"] },
+  { title: "Customer Experience", keys: ["ideal_customer","fulfillment","shipping","returns_policy","returns","contact","support","support_expectation"] },
+  { title: "Design & Next Steps", keys: ["design_style","design","social","social_other","platform_known","platform"] },
+];
+
+const answerLabels: Record<string,string> = {
+  main_goal_choice:"1. Website goal",
+  main_goal_details:"1. Goal details",
+  wholesale_growth_priorities:"2. Wholesale growth priorities",
+  wholesale_growth_details:"2. Wholesale growth details",
+  awareness_priorities:"3. Brand awareness priorities",
+  awareness_details:"3. Target audiences and reach",
+  story_goal_details:"4. Story priorities",
+  goal_guidance:"5. Website planning priorities",
+  success:"6. Three-month success",
+  new_products:"7. Upcoming products",
+  new_products_details:"7. Product launch details",
+  top_products:"8. Priority products",
+  inventory:"9. Inventory management",
+  inventory_details:"9. Inventory details",
+  brand_story_interest:"10. Company story section",
+  brand_story:"11. Company story and brand message",
+  photos:"12. Available photos and videos",
+  brand_assets:"12. Uploaded brand assets",
+  product_details:"13. Product specifications and demonstrations",
+  reviews_available:"14. Customer reviews or testimonials",
+  reviews:"14. Testimonial sources",
+  ideal_customer:"15. Customers and what they care about",
+  fulfillment:"15. Order fulfillment",
+  shipping:"15. Shipping details",
+  returns_policy:"16. Return or exchange policy status",
+  returns:"16. Return or exchange policy details",
+  contact:"16. Customer contact information",
+  support:"16. Customer support owner",
+  support_expectation:"16. Response-time expectations",
+  design_style:"17. Visual direction",
+  design:"17. Design preferences",
+  social:"18. Social and marketing integrations",
+  social_other:"18. Other integrations",
+  platform_known:"18. Current website platform",
+  platform:"18. Platform details"
+};
 
 type Submission = {
   id: string;
