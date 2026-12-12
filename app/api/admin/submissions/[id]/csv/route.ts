@@ -25,7 +25,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const rows: string[][] = [["Question", "Answer", "Section", "Submitted date"]];
 
   for (const entry of entries) {
-    if (entry.key === "brand_assets") {
+    if (entry.key === "logo_upload") {
       for (const path of entry.answer.split("|||").filter(Boolean)) {
         rows.push([
           entry.question,
