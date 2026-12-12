@@ -295,8 +295,7 @@ export default function Home() {
   return (
     <main className="planner">
       <SwanHero>
-        <h1><span>WEBSITE</span> <strong>QUESTIONNAIRE</strong></h1>
-        <p className="hero-description">Just answer what you can below — short answers are fine, bullet points are fine, and skip anything you're not sure about yet.</p>
+        <h1><span>FOLLOW UP</span> <strong>QUESTIONS</strong></h1>
       </SwanHero>
       <div className="floating-tracker">
         <div className="progress-header"><span>{showReview ? "Final Review" : `SECTION ${sectionIndex + 1} OF ${sections.length} · PAGE ${questionPage + 1} OF ${sectionPageCount}`}</span><span>{progress}% complete</span></div>
