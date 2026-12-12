@@ -19,41 +19,29 @@ type Question = {
 };
 
 const sections: { title: string; subtitle: string; questions: Question[] }[] = [
-  { title: "Products & Specs", subtitle: "Product details and priorities", questions: [
+  { title: "Products & Specs", subtitle: "Product details", questions: [
     { id:"hail_mary_specs", number:1, label:"Hail Mary: Carbon Copy — what are the full specs?", type:"text", placeholder:"Weight, length, whether a reed / diaphragm is included, and warranty.", help:"Price: $150.00 · Black · In stock." },
     { id:"drifter_specs", number:2, label:"The Drifter — what are the full specs?", type:"text", placeholder:"Battery capacity / runtime, puffs per fill, water capacity, size / weight, and made-to-order lead time.", help:"Price: $69.99 · In stock. The internal components have a 1-year warranty." },
-    { id:"priority_products", number:3, label:"Which products should receive the most attention on the website?", type:"text", placeholder:"List the products and tell us why..." },
-    { id:"apparel_status", number:4, label:"Apparel / swag — keep, update, or drop?", type:"choice", options:["Keep as is","Update it","Drop it","Not sure"] },
-    { id:"apparel_details", number:4, label:"Optional details: prices, stock, or changes for tees, caps, hoodies.", type:"text", placeholder:"Share any apparel or swag details...", showIf:{id:"apparel_status",includes:["Keep as is","Update it","Drop it","Not sure"]} }
+    { id:"apparel_status", number:3, label:"Apparel / swag — keep, update, or drop?", type:"choice", options:["Keep as is","Update it","Drop it","Not sure"] },
+    { id:"apparel_details", number:3, label:"Optional details: prices, stock, or changes for tees, caps, hoodies.", type:"text", placeholder:"Share any apparel or swag details...", showIf:{id:"apparel_status",includes:["Keep as is","Update it","Drop it","Not sure"]} }
   ]},
   { title: "Policies & Operations", subtitle: "Shipping, returns, warranties, and customer support", questions: [
-    { id:"shipping_policy", number:5, label:"What is your actual shipping policy?", type:"text", placeholder:"Rates, delivery times, carriers, and destinations..." },
-    { id:"returns_policy", number:6, label:"What is your actual return / exchange policy?", type:"text", placeholder:"Describe the return and exchange policy..." },
-    { id:"warranty_policy", number:7, label:"What is your warranty policy for each product?", type:"text", placeholder:"List each product and its warranty..." },
-    { id:"customer_support", number:8, label:"Who handles shipping and customer questions, and how quickly do you reply?", type:"text", placeholder:"Who handles fulfillment and questions? What response time can customers expect?" },
-    { id:"public_phone", number:9, label:"Is 971-666-0124 the right public phone number?", type:"choice", options:["Yes, that's the one","No, use a different number"] },
-    { id:"public_phone_details", number:9, label:"What number should customers see?", type:"text", placeholder:"Enter the public phone number...", showIf:{id:"public_phone",includes:["No, use a different number"]} }
+    { id:"shipping_policy", number:4, label:"What is your actual shipping policy?", type:"text", placeholder:"Rates, delivery times, carriers, and destinations..." },
+    { id:"returns_policy", number:5, label:"What is your actual return / exchange policy?", type:"text", placeholder:"Describe the return and exchange policy..." },
+    { id:"warranty_policy", number:6, label:"What is your warranty policy for each product?", type:"text", placeholder:"List each product and its warranty..." },
+    { id:"customer_support", number:7, label:"Who handles shipping and customer questions, and how quickly do you reply?", type:"text", placeholder:"Who handles fulfillment and questions? What response time can customers expect?" },
+    { id:"public_phone", number:8, label:"Is 971-666-0124 the right public phone number?", type:"choice", options:["Yes, that's the one","No, use a different number"] },
+    { id:"public_phone_details", number:8, label:"What number should customers see?", type:"text", placeholder:"Enter the public phone number...", showIf:{id:"public_phone",includes:["No, use a different number"]} }
   ]},
-  { title: "Brand & Assets", subtitle: "Your story, logo, and customer content", questions: [
-    { id:"logo_upload", number:10, label:"Can you upload a high-resolution or vector version of your logo?", type:"upload", placeholder:"Choose logo files", help:UPLOAD_HELP },
-    { id:"brand_story", number:11, label:"What is the full story of the brothers and the business?", type:"text", placeholder:"Tell us how the business started, about the brothers, and what makes the business meaningful..." },
-    { id:"reviews", number:12, label:"Which customer reviews or testimonials can we use, and where can we find them?", type:"text", placeholder:"Website, social media, email, or another source..." },
-    { id:"customer_photos", number:13, label:"Can we use customer photos from Instagram?", type:"choice", options:["Yes","No","Ask each customer first"] },
-    { id:"customer_photos_details", number:13, label:"Optional details: any photos in particular, or customers to credit.", type:"text", placeholder:"Share links, names, or credit details...", showIf:{id:"customer_photos",includes:["Yes","No","Ask each customer first"]} },
-    { id:"admired_brands", number:14, label:"What websites or brands do you admire?", type:"text", placeholder:"Share links or names and what you like about them..." }
+  { title: "Brand & Assets", subtitle: "Your logo and the story behind the business", questions: [
+    { id:"logo_upload", number:9, label:"Can you upload a high-resolution or vector version of your logo?", type:"upload", placeholder:"Choose logo files", help:UPLOAD_HELP },
+    { id:"brand_story", number:10, label:"What is the full story of the brothers and the business?", type:"text", placeholder:"Tell us how the business started, about the brothers, and what makes the business meaningful..."}
   ]},
-  { title: "Platform & Access", subtitle: "Website ownership and secure access", questions: [
-    { id:"platform", number:15, label:"Do you want to stay on Shopify, and who owns the domain, hosting, and Shopify account?", type:"text", placeholder:"Share what you know about Shopify, domain registration, hosting, and account ownership..." },
-    { id:"onepassword_walkthrough", number:16, label:"When is a good time for a 15-minute call to walk through setting up 1Password?", type:"text", placeholder:"Share a few days / times that work for you.", help:"The account will be in your name, so you always own it. We'll set up one shared vault for your business logins." }
+  { title: "Platform & Access", subtitle: "Website ownership", questions: [
+    { id:"platform", number:11, label:"Do you want to stay on Shopify, and who owns the domain, hosting, and Shopify account?", type:"text", placeholder:"Share what you know about Shopify, domain registration, hosting, and account ownership..."}
   ]},
-  { title: "Wholesale & Investors", subtitle: "Dealer relationships and investor information", questions: [
-    { id:"wholesale", number:17, label:"What are your wholesale requirements, pricing, minimums, and dealer application process?", type:"text", placeholder:"Include dealer eligibility, pricing, minimum orders, and how someone applies..." },
-    { id:"investors", number:18, label:"What should investors see on the website?", type:"text", placeholder:"Share the information, materials, or opportunities you would want investors to see..." },
-    { id:"interested_dealers", number:19, label:"Are there any dealers or retailers already interested?", type:"text", placeholder:"List names, locations, conversations, or next steps..." }
-  ]},
-  { title: "Content", subtitle: "Field footage, photos, and upcoming opportunities", questions: [
-    { id:"field_video_plan", number:20, label:"Who will film demo videos in the field, and how often can you send photos / video clips?", type:"text", placeholder:"Who can film, and what is a realistic frequency for sharing footage..." },
-    { id:"upcoming_content", number:21, label:"Any upcoming hunts, launches, or events to plan content around?", type:"text", placeholder:"Share dates, general timing, locations, or product launches..." }
+  { title: "Wholesale", subtitle: "Wholesale pricing and dealer requirements", questions: [
+    { id:"wholesale", number:12, label:"What are your wholesale requirements, pricing, minimums, and dealer application process?", type:"text", placeholder:"Include dealer eligibility, pricing, minimum orders, and how someone applies..."}
   ]}
 ];
 
@@ -101,7 +89,7 @@ export default function Home() {
     questions: getVisibleQuestions(section, answers)
   })), [answers]);
   const visibleQuestions = useMemo(() => visibleSections.flatMap((section) => section.questions), [visibleSections]);
-  const totalQuestions = 21;
+  const totalQuestions = 12;
   const answeredQuestions = new Set(visibleQuestions.filter((question) => (answers[question.id] || "").trim().length > 0).map(question => question.number ?? question.id)).size;
   const section = visibleSections[sectionIndex];
   const questionsPerPage = 4;
@@ -330,7 +318,7 @@ export default function Home() {
           </>
         ) : (
           <div className="review">
-            <div className="section-heading"><h2>Review Your Answers</h2><p>All 21 follow-up questions are shown below. You can go back and make changes before submitting.</p></div>
+            <div className="section-heading"><h2>Review Your Answers</h2><p>All 12 follow-up questions are shown below. You can go back and make changes before submitting.</p></div>
             {reviewSections.map((item, index) => (
               <div className="review-section" key={item.title}>
                 <div className="review-title"><h3>{item.title}</h3></div>
