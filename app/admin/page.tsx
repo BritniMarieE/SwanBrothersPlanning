@@ -2,52 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const answerSections = [
-  { title: "Your Business", keys: ["main_goal_choice","main_goal_details","wholesale_growth_priorities","wholesale_growth_details","awareness_priorities","awareness_details","story_goal_details","goal_guidance","success"] },
-  { title: "Products & Shopping", keys: ["new_products","new_products_details","top_products","inventory","inventory_details"] },
-  { title: "Your Story & Content", keys: ["brand_story_interest","brand_story","photos","brand_assets","product_details","reviews_available","reviews"] },
-  { title: "Customer Experience", keys: ["ideal_customer","fulfillment","shipping","returns_policy","returns","contact","support","support_expectation"] },
-  { title: "Design & Next Steps", keys: ["design_style","design","social","social_other","platform_known","platform"] },
-];
-
-const answerLabels: Record<string,string> = {
-  main_goal_choice:"1. Website goal",
-  main_goal_details:"1. Goal details",
-  wholesale_growth_priorities:"2. Wholesale growth priorities",
-  wholesale_growth_details:"2. Wholesale growth details",
-  awareness_priorities:"3. Brand awareness priorities",
-  awareness_details:"3. Target audiences and reach",
-  story_goal_details:"4. Story priorities",
-  goal_guidance:"5. Website planning priorities",
-  success:"6. Three-month success",
-  new_products:"7. Upcoming products",
-  new_products_details:"7. Product launch details",
-  top_products:"8. Priority products",
-  inventory:"9. Inventory management",
-  inventory_details:"9. Inventory details",
-  brand_story_interest:"10. Company story section",
-  brand_story:"11. Company story and brand message",
-  photos:"12. Available photos and videos",
-  brand_assets:"12. Uploaded brand assets",
-  product_details:"13. Product specifications and demonstrations",
-  reviews_available:"14. Customer reviews or testimonials",
-  reviews:"14. Testimonial sources",
-  ideal_customer:"15. Customers and what they care about",
-  fulfillment:"15. Order fulfillment",
-  shipping:"15. Shipping details",
-  returns_policy:"16. Return or exchange policy status",
-  returns:"16. Return or exchange policy details",
-  contact:"16. Customer contact information",
-  support:"16. Customer support owner",
-  support_expectation:"16. Response-time expectations",
-  design_style:"17. Visual direction",
-  design:"17. Design preferences",
-  social:"18. Social and marketing integrations",
-  social_other:"18. Other integrations",
-  platform_known:"18. Current website platform",
-  platform:"18. Platform details"
-};
-
+import { answerSections, answerLabels } from "@/lib/submission-content";
 type Submission = {
   id: string;
   answers: Record<string,string>;
@@ -171,8 +126,8 @@ export default function AdminPage() {
               </div>
               {entries.length===0?<p className="review-note">No answers saved in this session yet.</p>:<div style={{display:"grid",gap:"0"}}>
                 {entries.map(({key,question})=><div key={key} className="admin-answer" style={{padding:"12px 0",borderTop:"1px solid rgba(255,255,255,0.12)"}}>
-                  <p style={{margin:0,lineHeight:1.6}}><strong>{question}:</strong> {key==="brand_assets"?"Files attached":(submission.answers[key]||"").split("|||").filter(Boolean).join(", ")}</p>
-                  {key==="brand_assets"&&(submission.answers[key]||"").split("|||").filter(Boolean).map(filePath=><p key={filePath} style={{margin:"8px 0 0"}}><a href={"/api/admin/file?path="+encodeURIComponent(filePath)} target="_blank" rel="noreferrer">{filePath.split("/").pop()?.replace(/^[^-]+-/,"")||"Open file"} · Open file</a></p>)}
+                  <p style={{margin:0,lineHeight:1.6}}><strong>{question}:</strong> {key==="logo_upload"?"Files attached":(submission.answers[key]||"").split("|||").filter(Boolean).join(", ")}</p>
+                  {key==="logo_upload"&&(submission.answers[key]||"").split("|||").filter(Boolean).map(filePath=><p key={filePath} style={{margin:"8px 0 0"}}><a href={"/api/admin/file?path="+encodeURIComponent(filePath)} target="_blank" rel="noreferrer">{filePath.split("/").pop()?.replace(/^[^-]+-/,"")||"Open file"} · Open file</a></p>)}
                 </div>)}
               </div>}
             </div>

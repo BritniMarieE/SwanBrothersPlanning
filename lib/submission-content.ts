@@ -1,47 +1,26 @@
 export const answerSections = [
-  { title: "Your Business", keys: ["main_goal_choice","main_goal_details","wholesale_growth_priorities","wholesale_growth_details","awareness_priorities","awareness_details","story_goal_details","goal_guidance","success"] },
-  { title: "Products & Shopping", keys: ["new_products","new_products_details","top_products","inventory","inventory_details"] },
-  { title: "Your Story & Content", keys: ["brand_story_interest","brand_story","photos","brand_assets","product_details","reviews_available","reviews"] },
-  { title: "Customer Experience", keys: ["ideal_customer","fulfillment","shipping","returns_policy","returns","contact","support","support_expectation"] },
-  { title: "Design & Next Steps", keys: ["design_style","design","social","social_other","platform_known","platform"] },
+  { title: "Products & Specs", keys: ["hail_mary_specs","drifter_specs","apparel_status","apparel_details"] },
+  { title: "Policies & Operations", keys: ["shipping_policy","returns_policy","warranty_policy","customer_support","public_phone","public_phone_details"] },
+  { title: "Brand & Assets", keys: ["logo_upload","brand_story"] },
+  { title: "Platform & Access", keys: ["platform"] },
+  { title: "Wholesale", keys: ["wholesale"] },
 ] as const;
 
 export const answerLabels: Record<string,string> = {
-  main_goal_choice:"1. Website goal",
-  main_goal_details:"1. Goal details",
-  wholesale_growth_priorities:"2. Wholesale growth priorities",
-  wholesale_growth_details:"2. Wholesale growth details",
-  awareness_priorities:"3. Brand awareness priorities",
-  awareness_details:"3. Target audiences and reach",
-  story_goal_details:"4. Story priorities",
-  goal_guidance:"5. Website planning priorities",
-  success:"6. Three-month success",
-  new_products:"7. Upcoming products",
-  new_products_details:"7. Product launch details",
-  top_products:"8. Priority products",
-  inventory:"9. Inventory management",
-  inventory_details:"9. Inventory details",
-  brand_story_interest:"10. Company story section",
-  brand_story:"11. Company story and brand message",
-  photos:"12. Available photos and videos",
-  brand_assets:"12. Uploaded brand assets",
-  product_details:"13. Product specifications and demonstrations",
-  reviews_available:"14. Customer reviews or testimonials",
-  reviews:"14. Testimonial sources",
-  ideal_customer:"15. Customers and what they care about",
-  fulfillment:"15. Order fulfillment",
-  shipping:"15. Shipping details",
-  returns_policy:"16. Return or exchange policy status",
-  returns:"16. Return or exchange policy details",
-  contact:"16. Customer contact information",
-  support:"16. Customer support owner",
-  support_expectation:"16. Response-time expectations",
-  design_style:"17. Visual direction",
-  design:"17. Design preferences",
-  social:"18. Social and marketing integrations",
-  social_other:"18. Other integrations",
-  platform_known:"18. Current website platform",
-  platform:"18. Platform details"
+  hail_mary_specs: "1. Hail Mary: Carbon Copy — what are the full specs?",
+  drifter_specs: "2. The Drifter — what are the full specs?",
+  apparel_status: "3. Apparel / swag — keep, update, or drop?",
+  apparel_details: "3. Apparel / swag details",
+  shipping_policy: "4. What is your actual shipping policy?",
+  returns_policy: "5. What is your actual return / exchange policy?",
+  warranty_policy: "6. What is your warranty policy for each product?",
+  customer_support: "7. Who handles shipping and customer questions, and how quickly do you reply?",
+  public_phone: "8. Is 971-666-0124 the right public phone number?",
+  public_phone_details: "8. What number should customers see?",
+  logo_upload: "9. Can you upload a high-resolution or vector version of your logo?",
+  brand_story: "10. What is the full story of the brothers and the business?",
+  platform: "11. Do you want to stay on Shopify, and who owns the domain, hosting, and Shopify account?",
+  wholesale: "12. What are your wholesale requirements, pricing, minimums, and dealer application process?",
 };
 
 export type PlannerSubmission = { id:string; answers:Record<string,string>; current_section:number; status:"draft"|"submitted"; created_at?:string; updated_at?:string };
@@ -63,13 +42,13 @@ export function submissionDate(s:PlannerSubmission) {
 export function csvFile(rows:string[][]) { return "\uFEFF" + rows.map(row=>row.map(csvCell).join(",")).join("\r\n"); }
 export function emailText(s:PlannerSubmission, baseUrl:string) {
   const entries=answeredEntries(s.answers);
-  const lines=["New Swan Brothers questionnaire submitted","Submitted: " + (s.updated_at ? new Date(s.updated_at).toLocaleString("en-US",{dateStyle:"long",timeStyle:"short",timeZone:"UTC"})+" UTC" : "Date unavailable"),"Questions answered: " + entries.length,""];
+  const lines=["New Swan Brothers follow-up questions submitted","Submitted: " + (s.updated_at ? new Date(s.updated_at).toLocaleString("en-US",{dateStyle:"long",timeStyle:"short",timeZone:"UTC"})+" UTC" : "Date unavailable"),"Questions answered: " + entries.length,""];
   for (const section of answerSections) {
     const group=entries.filter(entry=>entry.section===section.title);
     if(!group.length) continue;
     lines.push(section.title, "-".repeat(section.title.length));
     for(const entry of group) {
-      if(entry.key==="brand_assets") {
+      if(entry.key==="logo_upload") {
         lines.push(entry.question+":");
         for(const path of entry.answer.split("|||").filter(Boolean)) lines.push(baseUrl+"/api/admin/file?path="+encodeURIComponent(path));
       } else lines.push(entry.question+": "+displayAnswer(entry.answer));

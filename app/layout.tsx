@@ -7,7 +7,7 @@ import "@fontsource/barlow/700.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Swan Brothers Project Planner",
+  title: "Swan Brothers Outdoors — Follow Up Questions",
   description: "A planning questionnaire for the Swan Brothers Outdoors website redesign."
 };
 

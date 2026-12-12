@@ -19,50 +19,29 @@ type Question = {
 };
 
 const sections: { title: string; subtitle: string; questions: Question[] }[] = [
-  { title: "Your Business", subtitle: "The goal", questions: [
-    { id:"main_goal_choice", number:1, label:"What is the biggest thing you want the new website to accomplish?", type:"choice", options:["Sell products directly online","Grow wholesale accounts","Build brand awareness","Tell the Swan Brothers story","A combination of these","We're still figuring that out"] },
-    { id:"main_goal_details", number:1, label:"Tell us more about your goal (optional).", type:"text", placeholder:"Tell us more about your goal (optional)." },
-    { id:"wholesale_growth_priorities", number:2, label:"What would help you grow wholesale accounts?", type:"multi", options:["Make it easier for new dealers to apply","Give existing dealers access to wholesale pricing","Allow dealers to place orders online","Make product catalogs and line sheets easy to access","Help retailers discover and contact Swan Brothers","Not sure yet"], showIf:{id:"main_goal_choice",includes:["Grow wholesale accounts","A combination of these"]} },
-    { id:"wholesale_growth_details", number:2, label:"Tell us a little more about the wholesale growth you're looking for.", type:"text", placeholder:"Tell us a little more about the wholesale growth you're looking for.", showIf:{id:"main_goal_choice",includes:["Grow wholesale accounts","A combination of these"]} },
-    { id:"awareness_priorities", number:3, label:"What would you most like more people to know about Swan Brothers Outdoors?", type:"multi", options:["The Hail Mary and Drifter products","What makes the products different","The brothers and the story behind the brand","The Realism Without Sacrifice philosophy","Where to buy / find a dealer","Not sure yet"], showIf:{id:"main_goal_choice",includes:["Build brand awareness","A combination of these"]} },
-    { id:"awareness_details", number:3, label:"Are there particular audiences, communities, or places you'd like to reach?", type:"text", placeholder:"Are there particular audiences, communities, or places you'd like to reach?", showIf:{id:"main_goal_choice",includes:["Build brand awareness","A combination of these"]} },
-    { id:"story_goal_details", number:4, label:"What parts of the Swan Brothers story would you most like visitors to understand?", type:"multi", options:["How the business started","The brothers' hunting experience","The values behind the products","How products are designed and tested","The people and community behind the brand","Not sure yet"], showIf:{id:"main_goal_choice",includes:["Tell the Swan Brothers story","A combination of these"]} },
-    { id:"goal_guidance", number:5, label:"What are you hoping the new website will help you figure out?", type:"multi", options:["How to sell more products","How to attract and support dealers","How to explain the brand and products","What features a modern website should have","What to prioritize first"], showIf:{id:"main_goal_choice",includes:["We're still figuring that out"]} },
-    { id:"success", number:6, label:"What would make you say the new website is successful after 3 months?", type:"text", placeholder:"For example: more sales, more dealer inquiries, stronger brand recognition..." }
+  { title: "Products & Specs", subtitle: "Product details", questions: [
+    { id:"hail_mary_specs", number:1, label:"Hail Mary: Carbon Copy — what are the full specs?", type:"text", placeholder:"Weight, length, whether a reed / diaphragm is included, and warranty.", help:"Price: $150.00 · Black · In stock." },
+    { id:"drifter_specs", number:2, label:"The Drifter — what are the full specs?", type:"text", placeholder:"Battery capacity / runtime, puffs per fill, water capacity, size / weight, and made-to-order lead time.", help:"Price: $69.99 · In stock. The internal components have a 1-year warranty." },
+    { id:"apparel_status", number:3, label:"Apparel / swag — keep, update, or drop?", type:"choice", options:["Keep as is","Update it","Drop it","Not sure"] },
+    { id:"apparel_details", number:3, label:"Optional details: prices, stock, or changes for tees, caps, hoodies.", type:"text", placeholder:"Share any apparel or swag details...", showIf:{id:"apparel_status",includes:["Keep as is","Update it","Drop it","Not sure"]} }
   ]},
-  { title:"Products & Shopping", subtitle:"Products and how they are sold", questions:[
-    {id:"new_products",number:7,label:"Are there new products you plan to launch?",type:"choice",options:["Yes","No","Possibly / not finalized"]},
-    {id:"new_products_details",number:7,label:"If yes, tell us about them and the launch timing.",type:"text",placeholder:"Product names, estimated dates, details.",showIf:{id:"new_products",includes:["Yes","Possibly / not finalized"]}},
-    {id:"top_products",number:8,label:"Which products should receive the most attention on the website?",type:"text",placeholder:"For example: Hail Mary, Drifter, or upcoming products..."},
-    {id:"inventory",number:9,label:"How do you manage inventory and sold-out products?",type:"choice",options:["Inventory is tracked automatically","We update stock manually","Products are made to order","We don't track inventory online","Not sure"]},
-    {id:"inventory_details",number:9,label:"Anything we should know about inventory, product options, or bundles?",type:"text",placeholder:"Anything we should know about inventory, product options, or bundles?"}
+  { title: "Policies & Operations", subtitle: "Shipping, returns, warranties, and customer support", questions: [
+    { id:"shipping_policy", number:4, label:"What is your actual shipping policy?", type:"text", placeholder:"Rates, delivery times, carriers, and destinations..." },
+    { id:"returns_policy", number:5, label:"What is your actual return / exchange policy?", type:"text", placeholder:"Describe the return and exchange policy..." },
+    { id:"warranty_policy", number:6, label:"What is your warranty policy for each product?", type:"text", placeholder:"List each product and its warranty..." },
+    { id:"customer_support", number:7, label:"Who handles shipping and customer questions, and how quickly do you reply?", type:"text", placeholder:"Who handles fulfillment and questions? What response time can customers expect?" },
+    { id:"public_phone", number:8, label:"Is 971-666-0124 the right public phone number?", type:"choice", options:["Yes, that's the one","No, use a different number"] },
+    { id:"public_phone_details", number:8, label:"What number should customers see?", type:"text", placeholder:"Enter the public phone number...", showIf:{id:"public_phone",includes:["No, use a different number"]} }
   ]},
-  {title:"Your Story & Content",subtitle:"The story, assets, and product content",questions:[
-    {id:"brand_story_interest",number:10,label:"Would you like a section telling the story of the brothers and the business?",type:"choice",options:["Yes, definitely","Maybe","No, keep the focus on products"]},
-    {id:"brand_story",number:11,label:"What should customers know about the brothers and the story behind the business? What does “Realism Without Sacrifice” mean to you?",type:"text",placeholder:"Share the story, values, history, personality, and what the brand message means to you...",showIf:{id:"brand_story_interest",includes:["Yes, definitely","Maybe"]}},
-    {id:"photos",number:12,label:"What photos or videos do you currently have?",type:"multi",options:["Product photography","Hunting / field photos","Lifestyle / brand photography","Videos","Customer photos or videos","Very little content so far"]},
-    {id:"brand_assets",number:12,label:"Can you upload logos, photos, or brand guides?",type:"upload",placeholder:"Choose files to upload",help:UPLOAD_HELP},
-    {id:"product_details",number:13,label:"What product specifications or demonstrations should we include for Hail Mary and Drifter?",type:"text",placeholder:"List details, features, comparisons, or demonstrations..."},
-    {id:"reviews_available",number:14,label:"Do you have customer reviews or testimonials we can use?",type:"choice",options:["Yes","No","Not sure"]},
-    {id:"reviews",number:14,label:"If yes, where can we find them?",type:"text",placeholder:"Website, social media, email, or other source.",showIf:{id:"reviews_available",includes:["Yes"]}}
+  { title: "Brand & Assets", subtitle: "Your logo and the story behind the business", questions: [
+    { id:"logo_upload", number:9, label:"Can you upload a high-resolution or vector version of your logo?", type:"upload", placeholder:"Choose logo files", help:UPLOAD_HELP },
+    { id:"brand_story", number:10, label:"What is the full story of the brothers and the business?", type:"text", placeholder:"Tell us how the business started, about the brothers, and what makes the business meaningful..."}
   ]},
-  {title:"Customer Experience",subtitle:"Customers, fulfillment, and support",questions:[
-    {id:"ideal_customer",number:15,label:"Who are your customers, and what do they care most about?",type:"text",placeholder:"Describe your customers and what matters most to them..."},
-    {id:"fulfillment",number:15,label:"How are orders currently fulfilled and shipped?",type:"choice",options:["Packed and shipped by Swan Brothers","Fulfilled by a third-party service","A mix of both","Not selling online yet"]},
-    {id:"shipping",number:15,label:"Shipping details (optional)",type:"text",placeholder:"Who handles shipping, what are the rates, delivery times, and destinations?"},
-    {id:"returns_policy",number:16,label:"Do you currently have a return or exchange policy?",type:"choice",options:["Yes","No","Need to create or update one"]},
-    {id:"returns",number:16,label:"Return or exchange policy details (optional)",type:"text",placeholder:"What is your current return or exchange policy, or what would you like it to be?"},
-    {id:"contact",number:16,label:"What contact information should customers see?",type:"text",placeholder:"Business email, phone, contact preferences..."},
-    {id:"support",number:16,label:"Who will respond to customer questions, and how quickly?",type:"choice",options:["One of the brothers","A team member","Shared responsibility","Not decided yet"]},
-    {id:"support_expectation",number:16,label:"Response-time note (optional)",type:"text",placeholder:"How quickly should customers expect a response?"}
+  { title: "Platform & Access", subtitle: "Website ownership", questions: [
+    { id:"platform", number:11, label:"Do you want to stay on Shopify, and who owns the domain, hosting, and Shopify account?", type:"text", placeholder:"Share what you know about Shopify, domain registration, hosting, and account ownership..."}
   ]},
-  {title:"Design & Next Steps",subtitle:"Visual direction and website connections",questions:[
-    {id:"design_style",number:17,label:"Which visual direction feels closest to the brand?",type:"multi",options:["Rugged / outdoors","Clean / modern","Premium / high-end","Bold / tactical","Minimal / product-focused","Traditional hunting heritage","Not sure"]},
-    {id:"design",number:17,label:"What colors, websites, or visual details do you like or dislike?",type:"text",placeholder:"Colors, websites, or visual details you like or dislike."},
-    {id:"social",number:18,label:"Which social media accounts and marketing tools should connect to the website?",type:"multi",options:["Instagram","Facebook","YouTube","TikTok","Email newsletter","Google Analytics","Other","None right now"]},
-    {id:"social_other",number:18,label:"Other platforms or tools (optional)",type:"text",placeholder:"Which other platforms or tools should connect?",showIf:{id:"social",includes:["Other"]}},
-    {id:"platform_known",number:18,label:"Do you know which platform runs your website and online store?",type:"choice",options:["Shopify","WordPress","WooCommerce","Wix","Squarespace","Another platform","I don't know"]},
-    {id:"platform",number:18,label:"Platform details (optional)",type:"text",placeholder:"Platform name, account owner, connected services.",showIf:{id:"platform_known",includes:["Shopify","WordPress","WooCommerce","Wix","Squarespace","Another platform"]}}
+  { title: "Wholesale", subtitle: "Wholesale pricing and dealer requirements", questions: [
+    { id:"wholesale", number:12, label:"What are your wholesale requirements, pricing, minimums, and dealer application process?", type:"text", placeholder:"Include dealer eligibility, pricing, minimum orders, and how someone applies..."}
   ]}
 ];
 
@@ -110,7 +89,7 @@ export default function Home() {
     questions: getVisibleQuestions(section, answers)
   })), [answers]);
   const visibleQuestions = useMemo(() => visibleSections.flatMap((section) => section.questions), [visibleSections]);
-  const totalQuestions = 18;
+  const totalQuestions = 12;
   const answeredQuestions = new Set(visibleQuestions.filter((question) => (answers[question.id] || "").trim().length > 0).map(question => question.number ?? question.id)).size;
   const section = visibleSections[sectionIndex];
   const questionsPerPage = 4;
@@ -245,7 +224,7 @@ export default function Home() {
     setValidationMessage("");
     const hasProjectAnswer = visibleQuestions.some((question) => (answers[question.id] || "").trim());
     if (!hasProjectAnswer) {
-      setValidationMessage("Please answer at least one questionnaire question before submitting.");
+      setValidationMessage("Please answer at least one follow-up question before submitting.");
       return;
     }
     setSaveStatus("Submitting…");
@@ -294,7 +273,7 @@ export default function Home() {
   if (loading) return <main className="planner"><section className="form-card"><p className="save-status">Opening your secure questionnaire…</p></section></main>;
 
   if (loadError) {
-    return <main className="planner"><SwanHero><h1><span>WEBSITE</span> <strong>QUESTIONNAIRE</strong></h1></SwanHero><section className="form-card"><p className="review-note">{loadError}</p></section></main>;
+    return <main className="planner"><SwanHero><h1><span>FOLLOW UP</span> <strong>QUESTIONS</strong></h1></SwanHero><section className="form-card"><p className="review-note">{loadError}</p></section></main>;
   }
 
   if (submitted) {
@@ -327,7 +306,7 @@ export default function Home() {
             const sectionAnswers = visibleSections[index].questions.filter((question) => (answers[question.id] || "").trim()).length;
             const sectionComplete = sectionAnswers > 0 && (index < sectionIndex || showReview);
             const stepPages = Math.max(1, Math.ceil(visibleSections[index].questions.length / questionsPerPage));
-            return <button type="button" key={item.title} className={"journey-step" + (index === sectionIndex && !showReview ? " active" : sectionComplete ? " complete" : "")} aria-current={index === sectionIndex && !showReview ? "step" : undefined} onClick={() => goToSection(index)}><span className="journey-dot">{sectionComplete ? "✓" : index + 1}</span><span className="journey-label"><span>{["Business", "Products", "Story", "Customers", "Design"][index]}</span>{stepPages > 1 && <span className="journey-pages" role="img" aria-label={`${stepPages} pages in this section`}>{Array.from({ length: stepPages }, (_, pageIndex) => <i key={pageIndex} className={"journey-page-dot" + (index === sectionIndex && !showReview && pageIndex === questionPage ? " current" : "")} />)}</span>}</span></button>;
+            return <button type="button" key={item.title} className={"journey-step" + (index === sectionIndex && !showReview ? " active" : sectionComplete ? " complete" : "")} aria-current={index === sectionIndex && !showReview ? "step" : undefined} onClick={() => goToSection(index)}><span className="journey-dot">{sectionComplete ? "✓" : index + 1}</span><span className="journey-label"><span>{item.title}</span>{stepPages > 1 && <span className="journey-pages" role="img" aria-label={`${stepPages} pages in this section`}>{Array.from({ length: stepPages }, (_, pageIndex) => <i key={pageIndex} className={"journey-page-dot" + (index === sectionIndex && !showReview && pageIndex === questionPage ? " current" : "")} />)}</span>}</span></button>;
           })}
         </nav>
       </div>
@@ -339,7 +318,7 @@ export default function Home() {
           </>
         ) : (
           <div className="review">
-            <div className="section-heading"><h2>Review Your Answers</h2><p>Only the questions relevant to your selections are shown below. You can go back and make changes before submitting.</p></div>
+            <div className="section-heading"><h2>Review Your Answers</h2><p>All 12 follow-up questions are shown below. You can go back and make changes before submitting.</p></div>
             {reviewSections.map((item, index) => (
               <div className="review-section" key={item.title}>
                 <div className="review-title"><h3>{item.title}</h3></div>
