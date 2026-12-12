@@ -126,8 +126,8 @@ export default function AdminPage() {
               </div>
               {entries.length===0?<p className="review-note">No answers saved in this session yet.</p>:<div style={{display:"grid",gap:"0"}}>
                 {entries.map(({key,question})=><div key={key} className="admin-answer" style={{padding:"12px 0",borderTop:"1px solid rgba(255,255,255,0.12)"}}>
-                  <p style={{margin:0,lineHeight:1.6}}><strong>{question}:</strong> {key==="brand_assets"?"Files attached":(submission.answers[key]||"").split("|||").filter(Boolean).join(", ")}</p>
-                  {key==="brand_assets"&&(submission.answers[key]||"").split("|||").filter(Boolean).map(filePath=><p key={filePath} style={{margin:"8px 0 0"}}><a href={"/api/admin/file?path="+encodeURIComponent(filePath)} target="_blank" rel="noreferrer">{filePath.split("/").pop()?.replace(/^[^-]+-/,"")||"Open file"} · Open file</a></p>)}
+                  <p style={{margin:0,lineHeight:1.6}}><strong>{question}:</strong> {key==="logo_upload"?"Files attached":(submission.answers[key]||"").split("|||").filter(Boolean).join(", ")}</p>
+                  {key==="logo_upload"&&(submission.answers[key]||"").split("|||").filter(Boolean).map(filePath=><p key={filePath} style={{margin:"8px 0 0"}}><a href={"/api/admin/file?path="+encodeURIComponent(filePath)} target="_blank" rel="noreferrer">{filePath.split("/").pop()?.replace(/^[^-]+-/,"")||"Open file"} · Open file</a></p>)}
                 </div>)}
               </div>}
             </div>
