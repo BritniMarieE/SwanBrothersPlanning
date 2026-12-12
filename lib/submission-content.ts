@@ -53,7 +53,7 @@ export function submissionDate(s:PlannerSubmission) {
 export function csvFile(rows:string[][]) { return "\uFEFF" + rows.map(row=>row.map(csvCell).join(",")).join("\r\n"); }
 export function emailText(s:PlannerSubmission, baseUrl:string) {
   const entries=answeredEntries(s.answers);
-  const lines=["New Swan Brothers questionnaire submitted","Submitted: " + (s.updated_at ? new Date(s.updated_at).toLocaleString("en-US",{dateStyle:"long",timeStyle:"short",timeZone:"UTC"})+" UTC" : "Date unavailable"),"Questions answered: " + entries.length,""];
+  const lines=["New Swan Brothers follow-up questions submitted","Submitted: " + (s.updated_at ? new Date(s.updated_at).toLocaleString("en-US",{dateStyle:"long",timeStyle:"short",timeZone:"UTC"})+" UTC" : "Date unavailable"),"Questions answered: " + entries.length,""];
   for (const section of answerSections) {
     const group=entries.filter(entry=>entry.section===section.title);
     if(!group.length) continue;
