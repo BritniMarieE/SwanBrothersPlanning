@@ -30,7 +30,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const groupedSections = answerSections.map(section => {
     const group = entries.filter(entry => entry.section === section.title);
     const answers = group.map(entry => {
-      if (entry.key === "brand_assets") {
+      if (entry.key === "logo_upload") {
         const files = entry.answer.split("|||").filter(Boolean).map((path: string) =>
           '<li><a href="' + esc(request.nextUrl.origin + "/api/admin/file?path=" + encodeURIComponent(path)) + '">' +
           esc(path.split("/").pop() || "Uploaded file") + "</a></li>"
