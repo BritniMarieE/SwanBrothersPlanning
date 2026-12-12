@@ -59,7 +59,7 @@ export function emailText(s:PlannerSubmission, baseUrl:string) {
     if(!group.length) continue;
     lines.push(section.title, "-".repeat(section.title.length));
     for(const entry of group) {
-      if(entry.key==="brand_assets") {
+      if(entry.key==="logo_upload") {
         lines.push(entry.question+":");
         for(const path of entry.answer.split("|||").filter(Boolean)) lines.push(baseUrl+"/api/admin/file?path="+encodeURIComponent(path));
       } else lines.push(entry.question+": "+displayAnswer(entry.answer));
