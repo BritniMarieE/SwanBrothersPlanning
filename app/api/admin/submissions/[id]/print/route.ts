@@ -44,7 +44,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }).join("");
 
   const html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<title>Swan Brothers Outdoors — Website Questionnaire</title><style>' +
+    '<title>Swan Brothers Outdoors — Follow Up Questions</title><style>' +
     '*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:14px/1.55 Arial,sans-serif}' +
     '.sheet{max-width:850px;margin:40px auto;padding:0 42px}h1{font-size:25px;margin:0 0 8px}' +
     '.meta{color:#444;border-bottom:2px solid #222;padding-bottom:18px;margin-bottom:24px}' +
@@ -59,7 +59,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     '.answer-section{break-inside:auto!important;page-break-inside:auto!important}' +
     '.answer{break-inside:avoid;page-break-inside:avoid}h2,h3{break-after:avoid;page-break-after:avoid}' +
     'a{color:#000;text-decoration:underline}button{display:none}}' +
-    '</style></head><body><main class="sheet"><h1>Swan Brothers Outdoors — Website Questionnaire</h1>' +
+    '</style></head><body><main class="sheet"><h1>Swan Brothers Outdoors — Follow Up Questions</h1>' +
     '<div class="meta"><p class="count">' + entries.length + " answers across " + answeredSectionCount + " sections</p>" +
     '<p class="date">' + (submission.status === "submitted" ? "Submitted" : "Last updated") + ": " +
     (date ? esc(new Date(date).toLocaleString()) : "Unavailable") + "</p></div>" +
